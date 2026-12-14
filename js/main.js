@@ -61,9 +61,16 @@ HP.main = (function () {
     var save = HP.save.get();
     switch (cmd) {
       case 'new':
-        if (HP.save.hasProgress() && !window.confirm('Start a new game? Your saved progress and notes will be erased.')) return;
+        if (HP.save.hasProgress()) { HP.ui.showScreen('scrConfirm'); break; }
         HP.save.reset();
         M.playIntro();
+        break;
+      case 'confirmNew':
+        HP.save.reset();
+        M.playIntro();
+        break;
+      case 'cancelNew':
+        HP.ui.showScreen('scrTitle');
         break;
       case 'continue':
         M.startNight(save.currentNight);

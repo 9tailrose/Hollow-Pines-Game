@@ -7,11 +7,11 @@ canvas { display: block; position: fixed; inset: 0; }
 
 /* ---- HUD ---- */
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
-#clockBox { position: absolute; left: 14px; top: 12px; text-shadow: 0 2px 4px #000; max-width: 55vw; }
+#clockBox { position: absolute; left: calc(14px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); text-shadow: 0 2px 4px #000; max-width: 55vw; }
 #clock { font-family: Georgia, serif; font-size: 30px; letter-spacing: 2px; }
 #nightName { font-size: 13px; opacity: 0.75; }
 #objective { margin-top: 6px; font-size: 14px; color: #f1e2b8; background: rgba(0,0,0,0.35); padding: 4px 8px; border-radius: 6px; display: inline-block; }
-#bars { position: absolute; right: 14px; top: 14px; width: 170px; }
+#bars { position: absolute; right: calc(14px + env(safe-area-inset-right)); top: calc(14px + env(safe-area-inset-top)); width: 170px; }
 .bar { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 12px; text-shadow: 0 1px 2px #000; }
 .bar span { width: 48px; text-align: right; opacity: 0.85; }
 .track { flex: 1; height: 8px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; overflow: hidden; }
@@ -29,18 +29,18 @@ canvas { display: block; position: fixed; inset: 0; }
 
 /* ---- Touch controls ---- */
 #touch { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
-#stick { position: absolute; left: 24px; bottom: 28px; width: 130px; height: 130px; border-radius: 50%;
+#stick { position: absolute; left: calc(24px + env(safe-area-inset-left)); bottom: calc(28px + env(safe-area-inset-bottom)); width: 130px; height: 130px; border-radius: 50%;
   background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.2); pointer-events: auto; }
 #knob { position: absolute; left: 40px; top: 40px; width: 50px; height: 50px; border-radius: 50%; background: rgba(220,230,255,0.35); }
-#tbtns { position: absolute; right: 18px; bottom: 24px; display: grid; grid-template-columns: 70px 70px; gap: 10px; pointer-events: auto; }
+#tbtns { position: absolute; right: calc(18px + env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 70px 70px; gap: 10px; pointer-events: auto; }
 #tbtns button, #tpause { width: 70px; height: 70px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); background: rgba(20,25,40,0.55);
   color: #e8ecf5; font-size: 13px; font-weight: bold; }
 #tbtns button.on { background: rgba(240,220,160,0.4); }
-#tpause { position: absolute; top: 120px; right: 14px; width: 44px; height: 44px; pointer-events: auto; font-size: 14px; }
+#tpause { position: absolute; top: calc(120px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right)); width: 44px; height: 44px; pointer-events: auto; font-size: 14px; }
 @media (pointer: coarse) { #prompt { bottom: 200px; } #bars { width: 140px; } }
 
 /* ---- Screens ---- */
-.screen { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 10; background: rgba(2,3,8,0.55); padding: 12px; }
+.screen { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 10; background: rgba(2,3,8,0.55); padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
 .screen.show { display: flex; }
 #scrTitle { background: transparent; }
 .panel { background: rgba(8,10,18,0.88); border: 1px solid rgba(160,170,200,0.2); border-radius: 12px; padding: 22px 26px; text-align: center;
@@ -74,6 +74,6 @@ td:first-child { color: #f1e2b8; white-space: nowrap; }
 #caption { position: fixed; left: 50%; bottom: 10%; transform: translateX(-50%); z-index: 8; font-family: Georgia, serif; font-size: clamp(16px, 3vw, 24px);
   color: #f0f0f0; text-shadow: 0 2px 6px #000; text-align: center; max-width: 90vw; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
 #caption.show { opacity: 1; }
-#skipBtn { position: fixed; right: 18px; top: 18px; z-index: 12; padding: 10px 18px; font-size: 16px; border-radius: 8px; cursor: pointer;
+#skipBtn { position: fixed; right: calc(18px + env(safe-area-inset-right)); top: calc(18px + env(safe-area-inset-top)); z-index: 12; padding: 10px 18px; font-size: 16px; border-radius: 8px; cursor: pointer;
   background: rgba(20,20,30,0.7); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
 #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 9; }
