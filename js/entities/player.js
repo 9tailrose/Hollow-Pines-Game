@@ -62,11 +62,13 @@ HP.Player.prototype = {
       }
     }
 
-    if (this.hidden) { this.noise = 0; this.moving = false; this.running = false; return; }
+    if (this.hidden) { this.noise = 0; this.moving = false; this.running = false; this.mvx = this.mvy = 0; return; }
 
     /* Movement */
     var ax = inp.axis();
     this.moving = ax.mag > 0;
+    var am = Math.hypot(ax.x, ax.y) || 1;
+    this.mvx = this.moving ? ax.x / am : 0; this.mvy = this.moving ? ax.y / am : 0;
     var wantRun = inp.isDown('run') || (ax.stick && ax.mag > 0.95);
     this.running = this.moving && wantRun && this.canRun();
     var speed = 0;

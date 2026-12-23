@@ -13,7 +13,10 @@ HP.main = (function () {
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     HP.render.resize(canvas.width, canvas.height);
-    HP.game.cam.scale = HP.util.clamp(Math.min(W, H) / 620, 0.7, 2.2);
+    var cam = HP.game.cam;
+    cam.base = HP.util.clamp(Math.min(W, H) / 540, 0.8, 2.4);
+    cam.vw = W; cam.vh = H;
+    if (!cam.ready) cam.scale = cam.base;
   }
 
   function refreshTitle() {

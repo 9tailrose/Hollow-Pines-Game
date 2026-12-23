@@ -29,7 +29,7 @@ HP.game = (function () {
     var rnd = U.rng(99);
     G.fog = [];
     for (var i = 0; i < 40; i++) G.fog.push({ x: rnd() * n.map.width, y: rnd() * n.map.height, r: 160 + rnd() * 260, v: 6 + rnd() * 10 });
-    G.cam.x = G.player.x; G.cam.y = G.player.y;
+    G.updateCamera(0, true);
     HP.audio.startWind(0.18);
     HP.ui.showHUD(true);
     HP.ui.showScreen(null);
@@ -305,9 +305,34 @@ HP.game = (function () {
     G.fog.forEach(function (f) { f.x += f.v * dt; if (f.x > G.world.w + 300) f.x = -300; });
     G.shake = Math.max(0, G.shake - dt * 10);
     G.hideFade = U.lerp(G.hideFade, p.hidden ? 0.92 : 0, Math.min(1, dt * 4));
-    G.cam.x = U.lerp(G.cam.x, p.x, Math.min(1, dt * 5));
-    G.cam.y = U.lerp(G.cam.y, p.y, Math.min(1, dt * 5));
+    G.updateCamera(dt, false);
     HP.ui.hud(G);
+  };
+
+  /* Camera: follows the player smoothly, looks a little ahead where they walk,
+   * and moves slowly closer as the night gets darker. */
+  G.updateCamera = function (dt, snap) {
+    var c = G.cam, p = G.player, w = G.world;
+    var ahead = p.hidden || !p.moving ? 0 : p.running ? 110 : 70;
+    var k = function (rate) { return snap ? 1 : Math.min(1, dt * rate); };
+    c.lx = U.lerp(c.lx || 0, (p.mvx || 0) * ahead, k(2.5));
+    c.ly = U.lerp(c.ly || 0, (p.mvy || 0) * ahead, k(2.5));
+    var base = c.base || 1;
+    var zoom = base * (1 + 0.18 * G.nightAmount() + (p.hidden ? 0.08 : 0));
+    c.scale = U.lerp(c.scale || base, zoom, k(0.8));
+    c.ready = true;
+    c.x = U.lerp(c.x, p.x + c.lx, k(3.5));
+    c.y = U.lerp(c.y, p.y + c.ly, k(3.5));
+    /* keep the view inside the map */
+    if (w && c.vw) {
+      var hw = c.vw / 2 / c.scale, hh = c.vh / 2 / c.scale;
+      c.x = w.w > hw * 2 ? U.clamp(c.x, hw, w.w - hw) : w.w / 2;
+      c.y = w.h > hh * 2 ? U.clamp(c.y, hh, w.h - hh) : w.h / 2;
+      /* but never let the player get too near the screen edge (under the HUD) */
+      var mx = Math.max(0, hw - 180 / c.scale), my = Math.max(0, hh - 150 / c.scale);
+      c.x = U.clamp(c.x, p.x - mx, p.x + mx);
+      c.y = U.clamp(c.y, p.y - my, p.y + my);
+    }
   };
 
   G.draw = function (ctx, W, H, dpr) {
