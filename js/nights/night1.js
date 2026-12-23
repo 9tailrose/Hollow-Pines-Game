@@ -282,7 +282,7 @@ HP.nights.register({
     { at: '17:00', run: function (g) { g.toast('Find food and water before dark.', 5); } },
     { at: '17:20', run: function (g) { g.toast('Read the notes. They can help you.', 5); } },
     { at: '19:30', run: function (g) { g.toast('The sun is going down.', 4); } },
-    { at: '20:30', run: function (g) { g.toast('Go inside soon. Cabin 3 has a lock.', 5); } },
+    { at: '20:30', run: function (g) { g.toast('Go inside soon. Cabin 3 has a lock. Eat from your backpack (Q) when you need it.', 6); } },
     { at: '21:00', run: function (g) { g.startNight(); g.toast('Something is moving in the trees...', 5); } },
     { at: '23:00', run: function (g) { HP.audio.owl(); } },
     { at: '23:40', run: function (g) { g.distantRadio(); } },

@@ -115,7 +115,7 @@ HP.game = (function () {
     var k = key();
     switch (it.kind) {
       case 'note': return k + ': Read the note';
-      case 'food': return k + ': Eat ' + it.item.label;
+      case 'food': return k + ': Take ' + it.item.label;
       case 'battery': return k + ': Take the batteries';
       case 'water': return k + ': Drink from the well';
       case 'lake': return k + ': Drink lake water';
@@ -155,8 +155,9 @@ HP.game = (function () {
         HP.ui.openNote(it.note.title, it.note.text, isNew);
         break;
       case 'food':
-        it.done = true; p.food = Math.min(100, p.food + 40); A.eat();
-        G.toast('You eat ' + it.item.label + '. You feel better.', 3);
+        it.done = true;
+        if (G.addToPack({ type: 'food', label: it.item.label, amount: 40 })) { A.pickup(); G.toast('Put in your backpack: ' + it.item.label + '.', 3); }
+        else { p.food = Math.min(100, p.food + 40); A.eat(); G.toast('Your backpack is full. You eat ' + it.item.label + ' now.', 3); }
         break;
       case 'battery':
         it.done = true; p.battery = Math.min(100, p.battery + 60); A.pickup();
@@ -197,28 +198,56 @@ HP.game = (function () {
 
   /* Search a cupboard, desk, backpack...: take everything in it. */
   function searchStash(it) {
-    var p = G.player, A = HP.audio, found = [], note = null;
+    var p = G.player, A = HP.audio, found = [], ate = [], note = null;
     it.done = true;
     A.noise({ type: 'lowpass', freq: 900, gain: 0.12, dur: 0.5 });
     G.emitNoise(it.x, it.y, 90, false, 'search');
     it.stash.give.forEach(function (g) {
       switch (g.kind) {
-        case 'food': p.food = Math.min(100, p.food + g.amount); found.push(g.label); break;
-        case 'bottle': p.water = Math.min(100, p.water + 35); found.push('a bottle of water'); break;
+        case 'food':
+          found.push(g.label);
+          if (!G.addToPack({ type: 'food', label: g.label, amount: g.amount })) { p.food = Math.min(100, p.food + g.amount); ate.push(g.label); }
+          break;
+        case 'bottle':
+          found.push('a bottle of water');
+          if (!G.addToPack({ type: 'water', label: 'a bottle of water', amount: 35 })) { p.water = Math.min(100, p.water + 35); ate.push('the water'); }
+          break;
         case 'battery': p.battery = Math.min(100, p.battery + 60); found.push('batteries'); break;
         case 'key': p.keys[g.key] = g.name; found.push(g.name); break;
         case 'note': note = G.night.notes.filter(function (n) { return n.id === g.note; })[0]; if (note) found.push('a note'); break;
       }
     });
     A.pickup();
-    var eats = it.stash.give.some(function (g) { return g.kind === 'food' || g.kind === 'bottle'; });
-    G.toast(found.length ? 'You find ' + found.join(', ') + '.' + (eats ? ' You eat and drink.' : '') : 'Nothing here.', 4);
+    G.toast(found.length ? 'You find ' + found.join(', ') + '.' + (ate.length ? ' Your backpack is full, so you eat and drink ' + ate.join(', ') + ' now.' : '') : 'Nothing here.', 4);
     if (note) {
       var isNew = HP.save.addNote(note.id);
       A.page();
       HP.ui.openNote(note.title, note.text, isNew);
     }
   }
+
+  /* ---- Backpack: carry up to 4 food or water items ---- */
+  G.addToPack = function (item) {
+    var pack = G.player.pack;
+    if (pack.length >= HP.Player.PACK_SIZE) return false;
+    pack.push(item);
+    return true;
+  };
+  /* Use a slot (0..3), or 'best': the item for the lower bar. Eating is quiet. */
+  G.usePack = function (index) {
+    var p = G.player, pack = p.pack;
+    if (!pack.length) { G.toast('Your backpack is empty.', 2); return; }
+    if (index === 'best') {
+      var want = p.food <= p.water ? 'food' : 'water';
+      index = pack.findIndex(function (it) { return it.type === want; });
+      if (index < 0) index = 0;
+    }
+    var it = pack[index];
+    if (!it) return;
+    pack.splice(index, 1);
+    if (it.type === 'food') { p.food = Math.min(100, p.food + it.amount); HP.audio.eat(); G.toast('You eat ' + it.label + '.', 2.5); }
+    else { p.water = Math.min(100, p.water + it.amount); HP.audio.drink(); G.toast('You drink ' + it.label + '.', 2.5); }
+  };
 
   /* Berry bushes: red ones are food, white ones make you sick. */
   function eatBerries(it) {
@@ -338,6 +367,8 @@ HP.game = (function () {
         if (p.hidden) exitHide();
         else if (near) use(near);
       }
+      if (inp.consume('eat')) G.usePack('best');
+      for (var si = 1; si <= 4; si++) if (inp.consume('slot' + si)) G.usePack(si - 1);
       if (inp.consume('hide')) {
         if (p.hidden) exitHide();
         else if (near && near.kind === 'hide') use(near);

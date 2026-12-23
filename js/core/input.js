@@ -12,7 +12,8 @@ HP.input = (function () {
     KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
     ShiftLeft: 'run', ShiftRight: 'run', KeyF: 'light', KeyE: 'use',
     KeyH: 'hide', KeyJ: 'journal', Escape: 'pause', KeyP: 'pause',
-    Enter: 'confirm', Space: 'confirm',
+    Enter: 'confirm', Space: 'confirm', KeyQ: 'eat',
+    Digit1: 'slot1', Digit2: 'slot2', Digit3: 'slot3', Digit4: 'slot4',
     BracketRight: 'debugTime', BracketLeft: 'debugCreature'
   };
 

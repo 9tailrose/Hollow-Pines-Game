@@ -17,7 +17,9 @@ HP.Player = function (x, y, s) {
   this.stepT = 0; this.walkCycle = 0;
   this.noise = 0;           // 0 = silent, 1 = walking, 2 = running
   this.weakWarned = false;
+  this.pack = [];           // backpack: up to 4 items { type: 'food' or 'water', label, amount }
 };
+HP.Player.PACK_SIZE = 4;
 
 HP.Player.prototype = {
   canRun: function () { return this.stamina > 5 && this.food > 0 && this.water > 0; },

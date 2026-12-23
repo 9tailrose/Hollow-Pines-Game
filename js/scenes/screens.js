@@ -14,6 +14,11 @@ HP.ui = (function () {
       e.preventDefault();
       onCommand(b.getAttribute('data-cmd'), b);
     });
+    /* tap or click a backpack slot to use it */
+    document.addEventListener('click', function (e) {
+      var s = e.target.closest('[data-slot]');
+      if (s && HP.game.player && HP.game.state === 'play' && !UI.modal) HP.game.usePack(+s.getAttribute('data-slot'));
+    });
     /* keypad buttons and number keys */
     document.addEventListener('click', function (e) {
       var k = e.target.closest('[data-k]');
@@ -111,6 +116,18 @@ HP.ui = (function () {
     $('barWater').classList.toggle('low', p.water < 20);
     $('barBattery').classList.toggle('low', p.battery < 20);
     $('lightIcon').classList.toggle('on', p.light);
+    /* backpack slots: only rebuild when something changes */
+    var sig = p.pack.map(function (it) { return it.type + it.label; }).join('|');
+    if (sig !== UI.packSig) {
+      UI.packSig = sig;
+      Array.prototype.forEach.call(document.querySelectorAll('#pack .slot'), function (el, i) {
+        var it = p.pack[i];
+        el.className = 'slot' + (it ? ' full ' + it.type : '');
+        el.title = it ? (it.type === 'food' ? 'Eat ' : 'Drink ') + it.label + ' (' + (i + 1) + ')' : 'Empty';
+        el.setAttribute('aria-label', el.title);
+        el.innerHTML = '<i>' + (i + 1) + '</i>' + (it ? '<svg class="ico"><use href="#i-' + (it.type === 'food' ? 'food' : 'water') + '"/></svg>' : '');
+      });
+    }
     var names = Object.keys(p.keys || {}).map(function (k) { return p.keys[k]; });
     var kt = names.length ? 'Keys: ' + names.join(', ') : '';
     if ($('keys').textContent !== kt) { $('keys').textContent = kt; $('keys').classList.toggle('hidden', !kt); }

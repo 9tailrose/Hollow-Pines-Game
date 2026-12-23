@@ -44,6 +44,12 @@ The map is about twice the size of the camp. Glowing sparkles show places you ca
   The ranger's log has the code. A wrong code makes a loud buzz that the creature can hear.
 - **Water bottles** give water without the noise of the well.
 
+### Backpack
+
+Food and water bottles go into your backpack (4 places). If it is full, you eat or drink the item at once.
+Berries cannot be carried. Press **Q** to eat or drink the best item (the one for your lower bar),
+or **1 - 4** for one place. On a phone, use the **Eat** button or tap a place. Eating is quiet and works while you hide.
+
 Places in Night 1 are full again each time you play it. A later night can set `keepLoot: true`
 to keep emptied places empty (the save remembers them in `looted`).
 
@@ -54,11 +60,13 @@ to keep emptied places empty (the save remembers them in `looted`).
 | F | Flashlight on / off |
 | E | Use, read, pick up |
 | H | Hide / come out |
+| Q | Eat or drink from the backpack |
+| 1 - 4 | Use one backpack place |
 | J | Journal |
 | Esc | Pause |
 
 On a phone: use the joystick on the left (push it to the edge to run) and the buttons on the right
-(Light, Use, Hide, Journal).
+(Light, Use, Hide, Eat, Journal).
 
 Progress (found notes and finished nights) is saved in the browser.
 
