@@ -257,37 +257,51 @@ HP.Creature.prototype = {
   },
 
   /* A tall, dark shape. No details, no gore. */
+  /* A tall, thin, dark shape. No details, no gore. */
   draw: function (ctx, lit) {
     if (!this.active()) return;
     var x = this.x, y = this.y, s = this.sway;
+    var face = Math.cos(this.angle) >= 0 ? 1 : -1;
+    var moving = this.speed > 1;
+    var step = moving ? Math.sin(s * 5) : 0;
     ctx.save();
-    ctx.translate(x, y);
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.beginPath(); ctx.ellipse(10, 14, 26, 18, 0.4, 0, 7); ctx.fill();
-    ctx.rotate(this.angle + Math.PI / 2);
-    var breathe = 1 + Math.sin(s * 1.7) * 0.04;
-    var grad = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
-    grad.addColorStop(0, 'rgba(2,2,4,1)');
-    grad.addColorStop(0.7, 'rgba(4,4,8,0.95)');
-    grad.addColorStop(1, 'rgba(10,10,20,0)');
-    ctx.fillStyle = grad;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.beginPath(); ctx.ellipse(x + 4, y + 2, 20, 7, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(3,3,6,0.97)'; ctx.lineCap = 'round';
+    /* legs */
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(x - 4, y - 44); ctx.lineTo(x - 6 + step * 8, y);
+    ctx.moveTo(x + 4, y - 44); ctx.lineTo(x + 6 - step * 8, y); ctx.stroke();
+    /* body: long and bent forward */
+    var lean = face * (4 + Math.sin(s * 1.3) * 2);
+    var g = ctx.createLinearGradient(x - 14, 0, x + 14, 0);
+    g.addColorStop(0, 'rgba(14,14,24,1)'); g.addColorStop(1, 'rgba(2,2,4,1)');
+    ctx.fillStyle = g;
     ctx.beginPath();
-    for (var i = 0; i <= 24; i++) {
-      var a = i / 24 * Math.PI * 2;
-      var rr = (19 + Math.sin(a * 5 + s * 3) * 3 + Math.sin(a * 3 - s * 2) * 2) * breathe;
-      ctx.lineTo(Math.cos(a) * rr * 1.15, Math.sin(a) * rr);
-    }
+    ctx.moveTo(x - 9, y - 42);
+    ctx.quadraticCurveTo(x - 14 + lean * 0.5, y - 70, x - 8 + lean, y - 92);
+    ctx.lineTo(x + 8 + lean, y - 92);
+    ctx.quadraticCurveTo(x + 14 + lean * 0.5, y - 70, x + 9, y - 42);
     ctx.closePath(); ctx.fill();
-    /* long thin arms */
-    ctx.strokeStyle = 'rgba(3,3,6,0.9)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    var arm = Math.sin(s * 2) * 4;
-    ctx.beginPath(); ctx.moveTo(-14, 0); ctx.quadraticCurveTo(-30, -10 + arm, -24, -30); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(14, 0); ctx.quadraticCurveTo(30, -10 - arm, 24, -30); ctx.stroke();
-    ctx.strokeStyle = 'rgba(140,150,190,0.18)'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(0, 0, 21 * breathe, 0, 7); ctx.stroke();
+    /* head */
+    var hx = x + lean * 1.4 + face * 3, hy = y - 100 + Math.sin(s * 1.7) * 1.5;
+    ctx.beginPath(); ctx.ellipse(hx, hy, 8, 11, face * 0.2, 0, 7); ctx.fill();
+    /* very long arms */
+    ctx.lineWidth = 3.5;
+    var arm = Math.sin(s * 2) * 5;
+    ctx.beginPath();
+    ctx.moveTo(x - 8 + lean, y - 86); ctx.quadraticCurveTo(x - 22 + lean, y - 60 + arm, x - 18 + arm, y - 22);
+    ctx.lineTo(x - 22 + arm, y - 12);
+    ctx.moveTo(x + 8 + lean, y - 86); ctx.quadraticCurveTo(x + 22 + lean, y - 60 - arm, x + 18 - arm, y - 22);
+    ctx.lineTo(x + 22 - arm, y - 12);
+    ctx.stroke();
+    /* a faint cold edge, so you can see the shape in moonlight */
+    ctx.strokeStyle = 'rgba(140,155,200,0.22)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x - 9, y - 42); ctx.quadraticCurveTo(x - 14 + lean * 0.5, y - 70, x - 8 + lean, y - 92); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(hx, hy, 8, 11, face * 0.2, Math.PI * 0.8, Math.PI * 1.6); ctx.stroke();
     if (lit) {
-      ctx.fillStyle = 'rgba(220,225,255,0.8)';
-      ctx.beginPath(); ctx.arc(-5, -12, 1.6, 0, 7); ctx.arc(5, -12, 1.6, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(225,230,255,0.85)';
+      ctx.beginPath(); ctx.arc(hx + face * 2 - 3, hy - 1, 1.6, 0, 7); ctx.arc(hx + face * 2 + 3, hy - 1, 1.6, 0, 7); ctx.fill();
     }
     ctx.restore();
   }

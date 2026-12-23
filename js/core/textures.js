@@ -133,7 +133,46 @@ HP.textures = (function () {
     return c;
   }
 
+  /* Side view pine: a trunk and layers of needles. Light comes from the left. */
+  var PW = 120, PH = 204;
+  function pineSide(seed) {
+    var r = HP.util.rng(seed), c = canvas(PW, PH), x = c.getContext('2d'), m = PW / 2;
+    var tg = x.createLinearGradient(m - 7, 0, m + 7, 0);
+    tg.addColorStop(0, '#5a4330'); tg.addColorStop(1, '#2a1d14');
+    x.fillStyle = tg; x.fillRect(m - 7, 150, 14, PH - 150);
+    var tiers = 5;
+    for (var i = 0; i < tiers; i++) {
+      var bottom = 178 - i * 30 + r() * 4, top = bottom - 58, hw = (58 - i * 10) * (0.92 + r() * 0.12);
+      var g = x.createLinearGradient(m - hw, 0, m + hw, 0);
+      var lift = 0.85 + i * 0.05;
+      g.addColorStop(0, rgb(52 * lift, 92 * lift, 58 * lift));
+      g.addColorStop(0.45, rgb(32 * lift, 64 * lift, 40 * lift));
+      g.addColorStop(1, rgb(14, 30, 20));
+      x.fillStyle = g;
+      x.beginPath();
+      x.moveTo(m + (r() - 0.5) * 3, top);
+      var n = 7;
+      for (var k = 0; k <= n; k++) {
+        var px = m + hw - (k / n) * hw * 2;
+        var droop = (k % 2 === 0) ? 6 + r() * 6 : -2 + r() * 3;
+        if (k === 0) x.lineTo(m + hw, bottom + droop - 4); else x.lineTo(px, bottom + droop);
+      }
+      x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(0,0,0,0.35)'; x.lineWidth = 1.2; x.stroke();
+      for (var s = 0; s < 26; s++) {
+        var sx = m + (r() - 0.5) * hw * 1.6, sy = top + 14 + r() * (bottom - top - 14);
+        if (Math.abs(sx - m) > (sy - top) / (bottom - top) * hw) continue;
+        x.strokeStyle = sx < m ? 'rgba(120,160,110,0.35)' : 'rgba(0,10,5,0.35)';
+        x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + (sx < m ? -4 : 4), sy + 3); x.stroke();
+      }
+    }
+    return c;
+  }
+
   T.init = function (ctx) {
+    T.pinesSide = [];
+    for (var j = 0; j < 4; j++) T.pinesSide.push(pineSide(301 + j * 17));
+    T.pineAspect = PH / PW;
     T.sprites.grass = grass();
     T.sprites.dirt = dirt();
     T.sprites.floor = planks([110, 78, 50], 128, 128, false);

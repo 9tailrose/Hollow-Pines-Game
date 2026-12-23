@@ -42,7 +42,7 @@ HP.nights.register({
     paths: [
       { w: 46, pts: [[1500, 1150], [1580, 900], [1580, 740]] },
       { w: 46, pts: [[1500, 1150], [1780, 1060], [1996, 1000]] },
-      { w: 46, pts: [[1500, 1150], [1250, 1300], [1080, 1460]] },
+      { w: 46, pts: [[1500, 1150], [1250, 1300], [1080, 1560], [955, 1640]] },
       { w: 40, pts: [[1500, 1150], [1250, 1420], [1240, 1640]] },
       { w: 40, pts: [[1500, 1150], [1720, 1400], [1900, 1565]] },
       { w: 40, pts: [[1996, 1000], [2300, 760], [2560, 560]] },
@@ -75,7 +75,7 @@ HP.nights.register({
       },
       {
         id: 'workshop', name: 'WORKSHOP', x: 640, y: 1320, w: 420, h: 280,
-        door: { side: 'e', at: 0.5, w: 72, open: true },
+        door: { side: 's', at: 0.75, w: 72, open: true },
         furniture: [
           { kind: 'boat', x: 50, y: 60, w: 230, h: 90 },
           { kind: 'bench', x: 20, y: 222, w: 150, h: 40 },
@@ -144,7 +144,7 @@ HP.nights.register({
       text: 'The boat is almost ready.\n\nWe need three more planks and a sail. Then we cross the lake and find the road on the other side.\n\nIt never goes near the water. Maybe it can\'t.\n\n- Mike'
     },
     {
-      id: 'n1_battery', x: 740, y: 1520, title: 'Workshop list',
+      id: 'n1_battery', x: 740, y: 1495, title: 'Workshop list',
       text: 'Spare batteries are on the shelf.\n\nThe flashlight makes no sound. But if it is close and you shine the light at it, it will SEE you.\n\nPoint the light at the ground when it is near. Or turn it off (F).'
     },
     {
@@ -162,7 +162,7 @@ HP.nights.register({
     { kind: 'food', x: 1960, y: 830, label: 'canned beans' },
     { kind: 'food', x: 2170, y: 920, label: 'canned peaches' },
     { kind: 'food', x: 1990, y: 900, label: 'a granola bar' },
-    { kind: 'battery', x: 1000, y: 1350 },
+    { kind: 'battery', x: 1000, y: 1395 },
     { kind: 'battery', x: 840, y: 1555 }
   ],
 
