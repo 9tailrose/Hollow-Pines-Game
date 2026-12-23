@@ -155,6 +155,19 @@ HP.audio = (function () {
     A.noise({ type: 'lowpass', freq: 300, gain: 0.3 * vol, dur: 0.25, delay: 0.9, brown: true });
   };
 
+  /* Leaves moving: picking berries. */
+  A.rustle = function () {
+    for (var i = 0; i < 3; i++) A.noise({ type: 'highpass', freq: 2500, gain: 0.06, dur: 0.18, delay: i * 0.12 });
+  };
+  /* Keypad: a short beep for each button, a buzz for a wrong code, two notes for the right one. */
+  A.keypadBeep = function () { A.tone({ type: 'square', freq: 1200, gain: 0.03, dur: 0.06 }); };
+  A.buzz = function () { A.tone({ type: 'sawtooth', freq: 110, gain: 0.18, dur: 0.7, hold: 0.8 }); A.tone({ type: 'square', freq: 116, gain: 0.08, dur: 0.7, hold: 0.8 }); };
+  A.keypadOk = function () {
+    A.tone({ type: 'square', freq: 880, gain: 0.04, dur: 0.1 });
+    A.tone({ type: 'square', freq: 1320, gain: 0.04, dur: 0.15, delay: 0.1 });
+    A.noise({ type: 'bandpass', freq: 3000, gain: 0.15, dur: 0.08, delay: 0.3 });
+  };
+
   A.pickup = function () {
     A.tone({ freq: 660, gain: 0.08, dur: 0.15 });
     A.tone({ freq: 880, gain: 0.08, dur: 0.25, delay: 0.1 });

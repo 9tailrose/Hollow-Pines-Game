@@ -37,6 +37,7 @@
     <div class="bar"><svg class="ico"><use href="#i-energy"/></svg><span>Energy</span><div class="track"><i id="barStamina"></i></div></div>
     <div class="bar" id="lightIcon"><svg class="ico"><use href="#i-light"/></svg><span>Light</span><div class="track"><i id="barBattery"></i></div></div>
   </div>
+  <div id="keys" class="strip hidden"></div>
   <div id="toast" class="strip"></div>
   <div id="prompt" class="wood"></div>
 </div>
@@ -92,7 +93,9 @@
         <h3>In the evening</h3>
         <ul>
           <li>Explore the camp.</li>
-          <li>Eat food from the <b>kitchen</b>.</li>
+          <li>Eat food from the <b>kitchen</b>, other cabins, and far places on the old road.</li>
+          <li><b>Red berries</b> are safe. White berries make you sick.</li>
+          <li>Some doors need a <b>key</b> or a <b>code</b>. Notes tell you where to look.</li>
           <li>Drink water from the <b>well</b>. Lake water makes you sick.</li>
           <li>Read the glowing notes. They give you tips.</li>
         </ul>
@@ -150,6 +153,21 @@
       <div id="noteBody"></div>
     </div>
     <button class="sign" data-cmd="closeNote">Close (E)</button>
+  </div>
+</section>
+
+<section id="scrKeypad" class="screen">
+  <div class="keypad wood">
+    <p class="kp-title">STORE ROOM - ENTER CODE</p>
+    <div id="kpDisplay" class="kp-display">____</div>
+    <div class="kp-grid">
+      <button class="kp" data-k="1">1</button><button class="kp" data-k="2">2</button><button class="kp" data-k="3">3</button>
+      <button class="kp" data-k="4">4</button><button class="kp" data-k="5">5</button><button class="kp" data-k="6">6</button>
+      <button class="kp" data-k="7">7</button><button class="kp" data-k="8">8</button><button class="kp" data-k="9">9</button>
+      <button class="kp kp-c" data-k="C">Clear</button><button class="kp" data-k="0">0</button><button class="kp kp-ok" data-k="OK">Enter</button>
+    </div>
+    <p class="kp-help">Type the 4 numbers. A wrong code makes a loud buzz.</p>
+    <button class="sign" data-cmd="closeKeypad">Step back (Esc)</button>
   </div>
 </section>
 

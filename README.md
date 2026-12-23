@@ -30,6 +30,23 @@ Then open `http://localhost:8000` in your browser.
 - **Night (21:00 - 06:00):** the creature walks the camp. It cannot see in the dark. It hears you.
   Walk slowly. Go to Cabin 3, lock the door, and hide under the bed.
 
+### Food and places around the camp
+
+The map is about twice the size of the camp. Glowing sparkles show places you can search
+(a cupboard, a desk, a backpack). You take everything in one search, and it makes a small noise.
+
+- **Berry bushes:** red berries are safe and give a little food. White berries make you sick.
+  A note near the campfire tells you which is which.
+- **Cabins 4 and 5** (north, through the gap in the junk wall): food and a note.
+- **Ranger station** (north-west): locked. The key is on the workshop shelf.
+- **Crashed bus** (south-west, on the old road): snacks, water and a note.
+- **Gas station** (south-east, on the old road): a small shop, and a store room with a code lock.
+  The ranger's log has the code. A wrong code makes a loud buzz that the creature can hear.
+- **Water bottles** give water without the noise of the well.
+
+Places in Night 1 are full again each time you play it. A later night can set `keepLoot: true`
+to keep emptied places empty (the save remembers them in `looted`).
+
 | Computer | Action |
 | --- | --- |
 | W A S D or arrow keys | Walk |

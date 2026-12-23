@@ -56,6 +56,10 @@ HP.World = function (night) {
       addInter({ kind: 'read', key: 'boarded', x: door.outside.x, y: door.outside.y - (d.side === 's' ? 14 : 0), label: 'Try the door' });
     } else if (b.lockable) {
       addInter({ kind: 'door', door: door, x: door.cx, y: door.cy, r: 56 });
+    } else if (d.lock) {
+      /* Locked with a key or a code: shut until the player opens it. */
+      door.locked = true; door.lock = d.lock;
+      addInter({ kind: 'lockdoor', door: door, x: door.outside.x, y: door.outside.y - 6, r: 50 });
     }
     b.door = door;
     b.spots = {};
@@ -95,6 +99,17 @@ HP.World = function (night) {
       case 'crate': solid(p.x - 17, p.y - 17, 34, 34, 'prop'); break;
       case 'tire': self.circles.push({ x: p.x, y: p.y, r: 14 }); break;
       case 'cardoor': solid(p.x - 30, p.y - 10, 60, 20, 'prop'); break;
+      case 'bus':
+        solid(p.x - 140, p.y - 45, 280, 90, 'prop');
+        addInter({ kind: 'read', key: 'bus', x: p.x + 160, y: p.y + 10, r: 46, label: 'Look at the bus' });
+        break;
+      case 'pumps': solid(p.x - 50, p.y - 12, 100, 24, 'prop'); break;
+      case 'signpost': self.circles.push({ x: p.x, y: p.y, r: 6 }); break;
+      case 'bush':
+        q.picks = 2;
+        self.circles.push({ x: p.x, y: p.y, r: 16 });
+        addInter({ kind: 'bush', bush: q, x: p.x, y: p.y + 4, r: 50 });
+        break;
     }
     self.props.push(q);
   });
@@ -103,7 +118,8 @@ HP.World = function (night) {
   addInter({ kind: 'lake', x: m.dock.x + m.dock.w - 10, y: m.dock.y + m.dock.h / 2, r: 50 });
 
   /* ---- Notes and items ---- */
-  night.notes.forEach(function (n) { addInter({ kind: 'note', note: n, x: n.x, y: n.y, r: 42 }); });
+  night.notes.forEach(function (n) { if (!n.hidden) addInter({ kind: 'note', note: n, x: n.x, y: n.y, r: 42 }); });
+  (night.stashes || []).forEach(function (st) { addInter({ kind: 'stash', stash: st, x: st.x, y: st.y, r: 44 }); });
   night.items.forEach(function (it) { addInter({ kind: it.kind, item: it, x: it.x, y: it.y, r: 42 }); });
 
   /* ---- Trees (seeded, so they are the same every time) ---- */
@@ -129,7 +145,7 @@ HP.World = function (night) {
   for (var gy = 30; gy < this.h; gy += 58) {
     for (var gx = 30; gx < this.w; gx += 58) {
       var tx = gx + (rnd() - 0.5) * 46, ty = gy + (rnd() - 0.5) * 46;
-      var inCamp = tx > 520 && tx < 2400 && ty > 330 && ty < 1900;
+      var inCamp = tx > 1170 && tx < 3050 && ty > 780 && ty < 2350;
       if (rnd() > (inCamp ? 0.3 : 0.82)) continue;
       if (blockedForTree(tx, ty)) continue;
       var tr = { x: tx, y: ty, r: 34 + rnd() * 26, s: Math.floor(rnd() * 5), rot: rnd() * Math.PI * 2 };

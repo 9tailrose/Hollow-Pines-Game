@@ -25,6 +25,13 @@ HP.render = (function () {
     w.paths.forEach(function (p) {
       ctx.beginPath();
       p.pts.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+      if (p.style === 'road') {
+        /* old asphalt road: gravel edge, dark top, faded yellow line */
+        ctx.strokeStyle = 'rgba(60,55,45,0.8)'; ctx.lineWidth = p.w + 22; ctx.stroke();
+        ctx.strokeStyle = TX.patterns.asphalt; ctx.lineWidth = p.w; ctx.stroke();
+        ctx.setLineDash([34, 30]); ctx.strokeStyle = 'rgba(200,170,70,0.45)'; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]);
+        return;
+      }
       ctx.strokeStyle = 'rgba(50,42,30,0.35)'; ctx.lineWidth = p.w + 16; ctx.stroke();
       ctx.strokeStyle = TX.patterns.dirt; ctx.lineWidth = p.w; ctx.stroke();
     });
@@ -152,6 +159,14 @@ HP.render = (function () {
       ctx.fillStyle = '#2a2a2a'; ctx.fillRect(x - 4, y - 8, 8, 16);
       ctx.fillStyle = '#d4a020'; ctx.fillRect(x - 4, y - 8, 8, 6);
       ctx.fillStyle = '#aaa'; ctx.fillRect(x - 2, y - 10, 4, 2);
+    } else if (it.kind === 'stash') {
+      /* a soft glow and small sparkles: "something to search here" */
+      ctx.fillStyle = 'rgba(255,220,150,' + (0.08 + pulse * 0.1) + ')'; ctx.beginPath(); ctx.arc(x, y, 20, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,200,' + (0.4 + pulse * 0.5) + ')';
+      [[-7, -4], [6, -8], [3, 6]].forEach(function (q, i) {
+        var s = 1.5 + ((t * 2 + i) % 1) * 1.5;
+        ctx.fillRect(x + q[0] - s, y + q[1] - 0.6, s * 2, 1.2); ctx.fillRect(x + q[0] - 0.6, y + q[1] - s, 1.2, s * 2);
+      });
     }
   }
 
@@ -238,6 +253,21 @@ HP.render = (function () {
       ctx.fillStyle = '#2a1e14'; ctx.fillRect(d.x, dy, d.w, dh);
       ctx.fillStyle = '#6a5038';
       for (var i = 0; i < 3; i++) { ctx.save(); ctx.translate(d.x + d.w / 2, dy + 10 + i * 15); ctx.rotate(i % 2 ? 0.25 : -0.2); ctx.fillRect(-d.w / 2 - 6, -4, d.w + 12, 8); ctx.restore(); }
+    } else if (d.lock && d.locked) {
+      /* shut door with a padlock (key) or a small green keypad (code) */
+      ctx.fillStyle = '#4a4440'; ctx.fillRect(d.x + 4, dy, d.w - 8, dh);
+      ctx.fillStyle = TX.patterns.metal; ctx.globalAlpha *= 0.6; ctx.fillRect(d.x + 4, dy, d.w - 8, dh); ctx.globalAlpha /= 0.6;
+      ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.strokeRect(d.x + 8, dy + 4, d.w - 16, dh - 8);
+      if (d.lock.type === 'key') {
+        ctx.strokeStyle = '#b9b2a0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(d.x + d.w - 16, dy + dh / 2 - 4, 4, Math.PI, 0); ctx.stroke(); ctx.lineWidth = 1;
+        ctx.fillStyle = '#c9a43a'; ctx.fillRect(d.x + d.w - 22, dy + dh / 2 - 4, 12, 10);
+        ctx.fillStyle = '#222'; ctx.fillRect(d.x + d.w - 17, dy + dh / 2, 2, 4);
+      } else {
+        var kx = d.x + d.w + 6, ky = dy + 10;
+        ctx.fillStyle = '#2a2e33'; ctx.fillRect(kx, ky, 12, 18);
+        ctx.fillStyle = '#7dff9a'; ctx.fillRect(kx + 2, ky + 2, 8, 3);
+        ctx.fillStyle = '#999'; for (var r2 = 0; r2 < 3; r2++) for (var c2 = 0; c2 < 2; c2++) ctx.fillRect(kx + 2 + c2 * 5, ky + 7 + r2 * 3.5, 3, 2);
+      }
     } else if (b.lockable && d.locked) {
       ctx.fillStyle = '#5e4128'; ctx.fillRect(d.x + 4, dy, d.w - 8, dh);
       ctx.strokeStyle = 'rgba(0,0,0,0.5)';
@@ -464,6 +494,40 @@ HP.render = (function () {
         ctx.fillStyle = '#3a3a3a'; ctx.beginPath(); ctx.ellipse(x, y - 14, 7, 7, 0, 0, 7); ctx.fill();
         ctx.strokeStyle = '#222'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y - 14, 11, 11, 0, 0, 7); ctx.stroke(); ctx.lineWidth = 1;
         break;
+      case 'bus': drawBus(ctx, p); break;
+      case 'pumps':
+        [-30, 30].forEach(function (ox) {
+          var px2 = x + ox;
+          ctx.fillStyle = '#7a2a22'; ctx.fillRect(px2 - 12, y - 50, 24, 50);
+          shade(ctx, px2 - 12, y - 50, 24, 50, 'rgba(255,220,200,0.12)', 'rgba(0,0,0,0.5)');
+          ctx.fillStyle = '#d9d2c2'; ctx.fillRect(px2 - 8, y - 44, 16, 10);
+          ctx.fillStyle = '#222'; ctx.fillRect(px2 - 6, y - 42, 12, 5);
+          ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px2 + 12, y - 30); ctx.quadraticCurveTo(px2 + 20, y - 10, px2 + 14, y - 4); ctx.stroke(); ctx.lineWidth = 1;
+        });
+        ctx.fillStyle = '#55524e'; ctx.fillRect(x - 50, y - 6, 100, 8);
+        break;
+      case 'signpost':
+        ctx.fillStyle = '#3a2a1c'; ctx.fillRect(x - 2, y - 44, 4, 46);
+        ctx.font = 'bold 10px Georgia, serif';
+        var sw = ctx.measureText(p.text).width + 14;
+        ctx.fillStyle = '#5e4630'; ctx.fillRect(x - sw / 2, y - 58, sw, 16);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x - sw / 2, y - 44, sw, 2);
+        ctx.fillStyle = '#e8dcc0'; ctx.textAlign = 'center'; ctx.fillText(p.text, x, y - 46);
+        break;
+      case 'bush':
+        var bc = ['#1e3a1e', '#2a4c26', '#356030'];
+        [[0, -12, 20], [-11, -8, 13], [11, -9, 14], [0, -22, 13]].forEach(function (q, k2) {
+          ctx.fillStyle = bc[k2 % 3]; ctx.beginPath(); ctx.arc(x + q[0], y + q[1], q[2], 0, 7); ctx.fill();
+        });
+        ctx.fillStyle = 'rgba(150,200,120,0.15)'; ctx.beginPath(); ctx.arc(x - 5, y - 24, 7, 0, 7); ctx.fill();
+        var n = (p.picks || 0) * 5, rb = U.rng(Math.floor(x * 3 + y));
+        for (var k3 = 0; k3 < n; k3++) {
+          var bx = x + (rb() - 0.5) * 32, by2 = y - 6 - rb() * 24;
+          ctx.fillStyle = p.berry === 'red' ? '#d0302a' : '#e8e4dc';
+          ctx.beginPath(); ctx.arc(bx, by2, 2.6, 0, 7); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(bx - 1, by2 - 1.5, 1, 1);
+        }
+        break;
       case 'cardoor':
         ctx.fillStyle = '#5a3e3a'; U.roundRect(ctx, x - 30, y - 34, 60, 34, 6); ctx.fill();
         ctx.fillStyle = TX.patterns.metal; ctx.globalAlpha = 0.5; ctx.fillRect(x - 30, y - 34, 60, 34); ctx.globalAlpha = 1;
@@ -471,6 +535,36 @@ HP.render = (function () {
         shade(ctx, x - 30, y - 34, 60, 34, 'rgba(0,0,0,0)', 'rgba(0,0,0,0.4)');
         break;
     }
+  }
+
+  /* An old yellow school bus in the ditch. Empty. Broken windows. */
+  function drawBus(ctx, p) {
+    var x = p.x - 140, y = p.y - 45, W = 280, D = 90, H = 74, top = y + D - H;
+    /* roof */
+    ctx.fillStyle = '#9a7a22'; U.roundRect(ctx, x, y - H, W, D, 10); ctx.fill();
+    shade(ctx, x, y - H, W, D, 'rgba(255,240,200,0.12)', 'rgba(0,0,0,0.25)');
+    ctx.fillStyle = 'rgba(60,40,20,0.35)'; ctx.fillRect(x + 30, y - H + 20, 60, 30); ctx.fillRect(x + 160, y - H + 30, 40, 26);
+    /* side */
+    ctx.fillStyle = '#c99a2a'; ctx.fillRect(x, top, W, H);
+    shade(ctx, x, top, W, H, 'rgba(0,0,0,0.05)', 'rgba(0,0,0,0.45)');
+    ctx.fillStyle = '#1a1a1a'; ctx.fillRect(x, top + 40, W, 4); ctx.fillRect(x, top + 56, W, 3);
+    for (var i = 0; i < 8; i++) {
+      var wx = x + 22 + i * 31;
+      ctx.fillStyle = '#0c1014'; ctx.fillRect(wx, top + 8, 24, 24);
+      ctx.strokeStyle = 'rgba(180,200,220,0.35)'; ctx.beginPath();
+      if (i % 3 === 0) { ctx.moveTo(wx + 2, top + 10); ctx.lineTo(wx + 14, top + 20); ctx.lineTo(wx + 22, top + 12); }
+      else if (i % 3 === 1) { ctx.moveTo(wx + 4, top + 30); ctx.lineTo(wx + 12, top + 16); }
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#0c1014'; ctx.fillRect(x + W - 8, top + 6, 8, 30);
+    ctx.fillStyle = '#1a1a1a'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SCHOOL BUS', x + W / 2, top + 52);
+    /* rust and wheels */
+    ctx.fillStyle = 'rgba(110,50,20,0.45)'; ctx.fillRect(x + 6, top + 44, 50, 14); ctx.fillRect(x + 190, top + 46, 40, 12);
+    [x + 50, x + 225].forEach(function (wx2, k) {
+      ctx.fillStyle = '#0d0d0d'; ctx.beginPath(); ctx.ellipse(wx2, y + D - 2, 18, k ? 11 : 16, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#3a3a3a'; ctx.beginPath(); ctx.ellipse(wx2, y + D - 2, 7, k ? 4 : 6, 0, 0, 7); ctx.fill();
+    });
+    ctx.lineWidth = 1;
   }
 
   function drawGarden(ctx, p) {
@@ -579,8 +673,9 @@ HP.render = (function () {
         return;
       }
       if (!inView(v, pr.x, pr.y, 340)) return;
-      var by = pr.kind === 'tower' ? pr.y + pr.h : pr.kind === 'well' ? pr.y + 10 : pr.kind === 'tally' ? pr.y + 40 : pr.y + (pr.kind === 'crate' ? 17 : 4);
-      var box = pr.kind === 'tower' ? { x: pr.x - 10, y: pr.y - 390, w: pr.w + 20, h: 480 } : pr.kind === 'well' ? { x: pr.x - 48, y: pr.y - 116, w: 96, h: 116 } : null;
+      var by = pr.kind === 'tower' ? pr.y + pr.h : pr.kind === 'well' ? pr.y + 10 : pr.kind === 'tally' ? pr.y + 40 : pr.kind === 'bus' ? pr.y + 45 : pr.kind === 'pumps' ? pr.y + 12 : pr.y + (pr.kind === 'crate' ? 17 : 4);
+      var box = pr.kind === 'tower' ? { x: pr.x - 10, y: pr.y - 390, w: pr.w + 20, h: 480 } : pr.kind === 'well' ? { x: pr.x - 48, y: pr.y - 116, w: 96, h: 116 }
+        : pr.kind === 'bus' ? { x: pr.x - 140, y: pr.y - 120, w: 280, h: 165 } : null;
       add(by, box, function (a) { ctx_.save(); ctx_.globalAlpha = a; drawProp3D(ctx_, pr, g, g.realTime); ctx_.restore(); });
     });
     add(p.y, null, function () { p.draw(ctx_); });

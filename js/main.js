@@ -98,6 +98,7 @@ HP.main = (function () {
         else HP.ui.showScreen('scrTitle');
         break;
       case 'closeNote': HP.ui.showScreen(null); break;
+      case 'closeKeypad': HP.ui.showScreen(null); break;
       case 'pause': if (M.mode === 'game' && HP.game.state === 'play') HP.ui.showScreen('scrPause'); break;
       case 'resume': HP.ui.showScreen(null); break;
       case 'quit': case 'title': M.toTitle(); break;
@@ -112,6 +113,9 @@ HP.main = (function () {
     var I = HP.input, ui = HP.ui;
     if (ui.isOpen('scrNote')) {
       if (I.consume('use') || I.consume('confirm') || I.consume('pause') || I.consume('journal')) ui.showScreen(null);
+    } else if (ui.isOpen('scrKeypad')) {
+      I.consume('use'); I.consume('confirm');
+      if (I.consume('pause')) ui.showScreen(null);
     } else if (ui.isOpen('scrJournal')) {
       if (I.consume('journal') || I.consume('pause')) command('closeJournal');
     } else if (ui.isOpen('scrPause')) {

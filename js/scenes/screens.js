@@ -14,6 +14,44 @@ HP.ui = (function () {
       e.preventDefault();
       onCommand(b.getAttribute('data-cmd'), b);
     });
+    /* keypad buttons and number keys */
+    document.addEventListener('click', function (e) {
+      var k = e.target.closest('[data-k]');
+      if (k) { e.preventDefault(); UI.keypadPress(k.getAttribute('data-k')); }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!UI.isOpen('scrKeypad')) return;
+      if (/^[0-9]$/.test(e.key)) UI.keypadPress(e.key);
+      else if (e.key === 'Backspace') UI.keypadPress('BACK');
+      else if (e.key === 'Enter') UI.keypadPress('OK');
+    });
+  };
+
+  /* ---- Keypad (a code lock) ---- */
+  var kp = { code: '', cb: null };
+  UI.openKeypad = function (cb) {
+    kp.code = ''; kp.cb = cb;
+    showCode(false);
+    UI.showScreen('scrKeypad');
+  };
+  function showCode(bad) {
+    var d = $('kpDisplay');
+    d.textContent = (kp.code + '____').slice(0, 4);
+    d.classList.toggle('bad', !!bad);
+  }
+  UI.keypadPress = function (k) {
+    if (!UI.isOpen('scrKeypad')) return;
+    if (k === 'C') kp.code = '';
+    else if (k === 'BACK') kp.code = kp.code.slice(0, -1);
+    else if (k === 'OK') {
+      if (kp.code.length < 4) return;
+      /* the game answers true when the code is right */
+      if (kp.cb && kp.cb(kp.code)) { UI.showScreen(null); return; }
+      kp.code = ''; showCode(true);
+      return;
+    } else if (kp.code.length < 4) kp.code += k;
+    HP.audio.keypadBeep();
+    showCode(false);
   };
 
   UI.showScreen = function (id) {
@@ -73,6 +111,9 @@ HP.ui = (function () {
     $('barWater').classList.toggle('low', p.water < 20);
     $('barBattery').classList.toggle('low', p.battery < 20);
     $('lightIcon').classList.toggle('on', p.light);
+    var names = Object.keys(p.keys || {}).map(function (k) { return p.keys[k]; });
+    var kt = names.length ? 'Keys: ' + names.join(', ') : '';
+    if ($('keys').textContent !== kt) { $('keys').textContent = kt; $('keys').classList.toggle('hidden', !kt); }
   };
 
   UI.openNote = function (title, text, isNew) {

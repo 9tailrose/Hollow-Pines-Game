@@ -102,6 +102,21 @@ HP.textures = (function () {
     return c;
   }
 
+  /* Old cracked asphalt for the road. */
+  function asphalt() {
+    var c = canvas(96, 96), x = c.getContext('2d');
+    x.fillStyle = '#2c2c2f'; x.fillRect(0, 0, 96, 96);
+    for (var i = 0; i < 500; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.35)' : 'rgba(140,140,140,0.18)'; x.fillRect(rnd() * 96, rnd() * 96, 1.5, 1.5); }
+    x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 1;
+    for (var k = 0; k < 3; k++) {
+      var px = rnd() * 96, py = rnd() * 96;
+      x.beginPath(); x.moveTo(px, py);
+      for (var s = 0; s < 4; s++) { px += (rnd() - 0.5) * 24; py += (rnd() - 0.5) * 24; x.lineTo(px, py); }
+      x.stroke();
+    }
+    return c;
+  }
+
   function metal() {
     var c = canvas(64, 64), x = c.getContext('2d');
     x.fillStyle = '#5a6067'; x.fillRect(0, 0, 64, 64);
@@ -181,6 +196,7 @@ HP.textures = (function () {
     T.sprites.water = water();
     T.sprites.sand = sand();
     T.sprites.metal = metal();
+    T.sprites.asphalt = asphalt();
     T.sprites.boards = planks([95, 75, 55], 64, 64, false);
     T.pines = [];
     for (var i = 0; i < 5; i++) T.pines.push(pine(77 + i * 13, 128));

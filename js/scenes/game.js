@@ -17,6 +17,7 @@ HP.game = (function () {
     G.night = n; G.settings = n.settings;
     G.world = new HP.World(n);
     G.player = new HP.Player(n.map.spawn.x, n.map.spawn.y, n.settings);
+    G.player.keys = {};   // keys found this night: { id: name }
     G.creature = new HP.Creature(G, n.settings.creature);
     G.time = 0; G.realTime = 0; G.isNight = false;
     G.state = 'play'; G.paused = false;
@@ -25,7 +26,11 @@ HP.game = (function () {
     G.hideFade = 0; G.lastHide = null;
     G.ambT = 5; G.heartT = 0; G.endT = 0;
     G.events = n.events.map(function (e) { return { min: U.clockToMinutes(e.at), run: e.run }; });
-    G.world.inter.forEach(function (it) { if (it.kind === 'note' && HP.save.hasNote(it.note.id)) it.done = true; });
+    G.world.inter.forEach(function (it) {
+      if (it.kind === 'note' && HP.save.hasNote(it.note.id)) it.done = true;
+      /* A night with keepLoot: true starts with places that were emptied before. */
+      if (it.kind === 'stash' && n.keepLoot && HP.save.get().looted.indexOf(it.stash.id) !== -1) it.done = true;
+    });
     var rnd = U.rng(99);
     G.fog = [];
     for (var i = 0; i < 40; i++) G.fog.push({ x: rnd() * n.map.width, y: rnd() * n.map.height, r: 160 + rnd() * 260, v: 6 + rnd() * 10 });
@@ -118,6 +123,14 @@ HP.game = (function () {
       case 'hide': return hideKey() + ': Hide ' + (it.spot === 'bed' ? 'under the bed' : 'in the closet');
       case 'read': return k + ': ' + (it.label || 'Look');
       case 'radio': return k + ': ' + (G.radioOn ? 'Turn the radio off' : 'Turn the radio on');
+      case 'stash': return k + ': ' + it.stash.label;
+      case 'bush':
+        if (!HP.save.hasNote('n1_berries')) return k + ': Eat the berries';
+        return k + ': ' + (it.bush.berry === 'red' ? 'Eat red berries (safe)' : 'Eat white berries (bad!)');
+      case 'lockdoor':
+        var lk = it.door.lock;
+        if (lk.type === 'code') return k + ': Use the keypad';
+        return k + ': ' + (G.player.keys[lk.key] ? 'Unlock with ' + lk.name : 'Try the door');
     }
     return '';
   }
@@ -176,7 +189,71 @@ HP.game = (function () {
       case 'radio':
         useRadio(it);
         break;
+      case 'stash': searchStash(it); break;
+      case 'bush': eatBerries(it); break;
+      case 'lockdoor': tryLockedDoor(it); break;
     }
+  }
+
+  /* Search a cupboard, desk, backpack...: take everything in it. */
+  function searchStash(it) {
+    var p = G.player, A = HP.audio, found = [], note = null;
+    it.done = true;
+    A.noise({ type: 'lowpass', freq: 900, gain: 0.12, dur: 0.5 });
+    G.emitNoise(it.x, it.y, 90, false, 'search');
+    it.stash.give.forEach(function (g) {
+      switch (g.kind) {
+        case 'food': p.food = Math.min(100, p.food + g.amount); found.push(g.label); break;
+        case 'bottle': p.water = Math.min(100, p.water + 35); found.push('a bottle of water'); break;
+        case 'battery': p.battery = Math.min(100, p.battery + 60); found.push('batteries'); break;
+        case 'key': p.keys[g.key] = g.name; found.push(g.name); break;
+        case 'note': note = G.night.notes.filter(function (n) { return n.id === g.note; })[0]; if (note) found.push('a note'); break;
+      }
+    });
+    A.pickup();
+    var eats = it.stash.give.some(function (g) { return g.kind === 'food' || g.kind === 'bottle'; });
+    G.toast(found.length ? 'You find ' + found.join(', ') + '.' + (eats ? ' You eat and drink.' : '') : 'Nothing here.', 4);
+    if (note) {
+      var isNew = HP.save.addNote(note.id);
+      A.page();
+      HP.ui.openNote(note.title, note.text, isNew);
+    }
+  }
+
+  /* Berry bushes: red ones are food, white ones make you sick. */
+  function eatBerries(it) {
+    var p = G.player, b = it.bush;
+    b.picks--; if (b.picks <= 0) it.done = true;
+    HP.audio.rustle();
+    G.emitNoise(it.x, it.y, 70, false, 'bush');
+    if (b.berry === 'red') {
+      p.food = Math.min(100, p.food + 15); HP.audio.eat();
+      G.toast('Sweet red berries. A little better.', 3);
+    } else {
+      p.food = Math.min(100, p.food + 10); p.sick = 100; p.coughT = 4;
+      G.toast('The white berries taste bitter. Your stomach hurts...', 4);
+    }
+  }
+
+  function tryLockedDoor(it) {
+    var p = G.player, d = it.door, lk = d.lock;
+    if (lk.type === 'key') {
+      if (p.keys[lk.key]) openLockedDoor(it, 'You unlock the door with ' + lk.name + '.');
+      else { HP.audio.doorRattle(0.5); G.emitNoise(d.cx, d.cy, 80, false, 'door'); G.toast('It is locked. It needs a key.', 3); }
+      return;
+    }
+    HP.ui.openKeypad(function (code) {
+      if (code === lk.code) { HP.audio.keypadOk(); openLockedDoor(it, 'Click. The lock opens.'); return true; }
+      HP.audio.buzz();
+      G.emitNoise(d.cx, d.cy, 170, true, 'keypad');
+      G.toast('BZZT! Wrong code. That was loud...', 3);
+      return false;
+    });
+  }
+  function openLockedDoor(it, msg) {
+    it.door.locked = false; it.door.open = true; it.done = true;
+    HP.audio.doorOpen && HP.audio.doorOpen();
+    G.toast(msg, 3);
   }
 
   function useRadio(it) {
@@ -228,6 +305,7 @@ HP.game = (function () {
   G.win = function () {
     if (G.state !== 'play') return;
     G.state = 'dawn'; G.endT = 0;
+    HP.save.addLooted(G.world.inter.filter(function (it) { return it.kind === 'stash' && it.done; }).map(function (it) { return it.stash.id; }));
     G.creature.state = 'dormant';
     if (G.player.hidden) exitHide();
     HP.audio.stopLoop('drone', 3);

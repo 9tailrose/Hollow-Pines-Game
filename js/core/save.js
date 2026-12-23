@@ -5,7 +5,7 @@ HP.save = (function () {
   var KEY = 'hollowPines.save.v1';
 
   function fresh() {
-    return { version: 1, currentNight: 1, completedNights: [], notesFound: [], introSeen: false };
+    return { version: 1, currentNight: 1, completedNights: [], notesFound: [], introSeen: false, looted: [] };
   }
 
   var data = fresh();
@@ -36,6 +36,11 @@ HP.save = (function () {
     },
     hasNote: function (id) { return data.notesFound.indexOf(id) !== -1; },
     setIntroSeen: function () { data.introSeen = true; write(); },
+    /* Places already emptied. Later nights can use this so cans do not come back. */
+    addLooted: function (ids) {
+      ids.forEach(function (id) { if (data.looted.indexOf(id) === -1) data.looted.push(id); });
+      write();
+    },
     completeNight: function (n) {
       if (data.completedNights.indexOf(n) === -1) data.completedNights.push(n);
       var next = n + 1;
