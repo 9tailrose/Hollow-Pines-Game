@@ -257,52 +257,82 @@ HP.Creature.prototype = {
   },
 
   /* A tall, dark shape. No details, no gore. */
-  /* A tall, thin, dark shape. No details, no gore. */
+  /* Cartoon style, but still only a dark shape: soft curves, a cold outline,
+   * and dark smoke that drifts off it. No details, no gore. */
   draw: function (ctx, lit) {
     if (!this.active()) return;
-    var x = this.x, y = this.y, s = this.sway;
+    var x = this.x, y = this.y, s = this.sway, U = HP.util;
     var face = Math.cos(this.angle) >= 0 ? 1 : -1;
     var moving = this.speed > 1;
-    var step = moving ? Math.sin(s * 5) : 0;
+    var step = moving ? Math.sin(s * 4.5) : 0;
+    var hunt = this.state === 'chase' || this.state === 'bang';
+    var OL = 'rgba(120,140,200,0.35)';
     ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.5)';
-    ctx.beginPath(); ctx.ellipse(x + 4, y + 2, 20, 7, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(3,3,6,0.97)'; ctx.lineCap = 'round';
-    /* legs */
-    ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(x - 4, y - 44); ctx.lineTo(x - 6 + step * 8, y);
-    ctx.moveTo(x + 4, y - 44); ctx.lineTo(x + 6 - step * 8, y); ctx.stroke();
-    /* body: long and bent forward */
-    var lean = face * (4 + Math.sin(s * 1.3) * 2);
-    var g = ctx.createLinearGradient(x - 14, 0, x + 14, 0);
-    g.addColorStop(0, 'rgba(14,14,24,1)'); g.addColorStop(1, 'rgba(2,2,4,1)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(x - 9, y - 42);
-    ctx.quadraticCurveTo(x - 14 + lean * 0.5, y - 70, x - 8 + lean, y - 92);
-    ctx.lineTo(x + 8 + lean, y - 92);
-    ctx.quadraticCurveTo(x + 14 + lean * 0.5, y - 70, x + 9, y - 42);
-    ctx.closePath(); ctx.fill();
-    /* head */
-    var hx = x + lean * 1.4 + face * 3, hy = y - 100 + Math.sin(s * 1.7) * 1.5;
-    ctx.beginPath(); ctx.ellipse(hx, hy, 8, 11, face * 0.2, 0, 7); ctx.fill();
-    /* very long arms */
-    ctx.lineWidth = 3.5;
-    var arm = Math.sin(s * 2) * 5;
-    ctx.beginPath();
-    ctx.moveTo(x - 8 + lean, y - 86); ctx.quadraticCurveTo(x - 22 + lean, y - 60 + arm, x - 18 + arm, y - 22);
-    ctx.lineTo(x - 22 + arm, y - 12);
-    ctx.moveTo(x + 8 + lean, y - 86); ctx.quadraticCurveTo(x + 22 + lean, y - 60 - arm, x + 18 - arm, y - 22);
-    ctx.lineTo(x + 22 - arm, y - 12);
-    ctx.stroke();
-    /* a faint cold edge, so you can see the shape in moonlight */
-    ctx.strokeStyle = 'rgba(140,155,200,0.22)'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(x - 9, y - 42); ctx.quadraticCurveTo(x - 14 + lean * 0.5, y - 70, x - 8 + lean, y - 92); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(hx, hy, 8, 11, face * 0.2, Math.PI * 0.8, Math.PI * 1.6); ctx.stroke();
-    if (lit) {
-      ctx.fillStyle = 'rgba(225,230,255,0.85)';
-      ctx.beginPath(); ctx.arc(hx + face * 2 - 3, hy - 1, 1.6, 0, 7); ctx.arc(hx + face * 2 + 3, hy - 1, 1.6, 0, 7); ctx.fill();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    var sh = ctx.createRadialGradient(x, y, 2, x, y, 26);
+    sh.addColorStop(0, 'rgba(0,0,0,0.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(x, y, 26, 9, 0, 0, 7); ctx.fill();
+
+    /* smoke wisps rising from the body */
+    for (var i = 0; i < 6; i++) {
+      var k = ((s * 0.35 + i / 6) % 1);
+      var wx = x + Math.sin(i * 2.1 + s) * 10 - face * k * 14, wy = y - 30 - k * 80;
+      ctx.fillStyle = 'rgba(6,6,12,' + (0.5 * (1 - k)) + ')';
+      ctx.beginPath(); ctx.arc(wx, wy, 4 + k * 7, 0, 7); ctx.fill();
     }
+
+    var dark = ctx.createLinearGradient(x - 16, y - 110, x + 16, y);
+    dark.addColorStop(0, '#15151f'); dark.addColorStop(1, '#030306');
+    ctx.strokeStyle = OL; ctx.lineWidth = 1.5;
+
+    /* legs: thin, with soft knees */
+    [[-1, step], [1, -step]].forEach(function (l) {
+      ctx.fillStyle = dark; ctx.beginPath();
+      var hx = x + l[0] * 5, kx = hx + l[1] * 6 + face * 2, fxp = hx + l[1] * 10;
+      ctx.moveTo(hx - 3, y - 46); ctx.quadraticCurveTo(kx - 4, y - 24, fxp - 3, y - 1);
+      ctx.lineTo(fxp + face * 7, y); ctx.lineTo(fxp + 3, y - 4);
+      ctx.quadraticCurveTo(kx + 4, y - 24, hx + 3, y - 46); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    });
+
+    /* body: a long, hunched, rounded shape */
+    var lean = face * ((hunt ? 9 : 5) + Math.sin(s * 1.3) * 2);
+    var breathe = 1 + Math.sin(s * 1.8) * 0.04;
+    ctx.fillStyle = dark; ctx.beginPath();
+    ctx.moveTo(x - 10, y - 44);
+    ctx.bezierCurveTo(x - 17 * breathe, y - 62, x - 14 + lean * 0.6, y - 88, x - 7 + lean, y - 96);
+    ctx.quadraticCurveTo(x + lean, y - 101, x + 7 + lean, y - 96);
+    ctx.bezierCurveTo(x + 15 + lean * 0.6, y - 86, x + 17 * breathe, y - 62, x + 10, y - 44);
+    ctx.quadraticCurveTo(x, y - 38, x - 10, y - 44);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    /* head: round, tilted, too small for the body */
+    var hx = x + lean * 1.5 + face * 3, hy = y - 106 + Math.sin(s * 1.7) * 1.5;
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(face * (0.25 + Math.sin(s * 0.9) * 0.08));
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(0, 0, 9, 12, 0, 0, 7); ctx.fill(); ctx.stroke();
+    if (lit) {
+      var glow = ctx.createRadialGradient(0, -1, 0, 0, -1, 10);
+      glow.addColorStop(0, 'rgba(200,215,255,0.35)'); glow.addColorStop(1, 'rgba(200,215,255,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, -1, 10, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(235,240,255,0.95)';
+      ctx.beginPath(); ctx.ellipse(face * 1 - 3.5, -1, 1.8, 2.4, 0, 0, 7); ctx.ellipse(face * 1 + 3.5, -1, 1.8, 2.4, 0, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+
+    /* very long arms with three thin fingers */
+    var arm = Math.sin(s * 2) * 5 + (hunt ? -6 : 0);
+    [[-1, arm], [1, -arm]].forEach(function (a) {
+      var sx = x + a[0] * 9 + lean, sy = y - 88;
+      var ex = x + a[0] * 20 + a[1] + (hunt ? face * 10 : 0), ey = y - (hunt ? 34 : 16);
+      ctx.strokeStyle = '#050509'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(x + a[0] * 24 + lean, y - 62, ex, ey); ctx.stroke();
+      ctx.lineWidth = 1.6;
+      for (var f = -1; f <= 1; f++) {
+        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.quadraticCurveTo(ex + f * 3, ey + 6, ex + f * 4 + a[0] * 1, ey + 11); ctx.stroke();
+      }
+      ctx.strokeStyle = OL; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(sx - a[0] * 2, sy); ctx.quadraticCurveTo(x + a[0] * 27 + lean, y - 62, ex + a[0] * 2.5, ey); ctx.stroke();
+    });
     ctx.restore();
   }
 };
