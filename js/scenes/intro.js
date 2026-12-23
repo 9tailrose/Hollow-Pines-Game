@@ -268,6 +268,11 @@ HP.titleBg = {
       fg.addColorStop(0, 'rgba(90,100,130,0)'); fg.addColorStop(0.6, 'rgba(90,100,130,' + (0.1 + 0.05 * Math.sin(t * 0.5 + layer)) + ')'); fg.addColorStop(1, 'rgba(90,100,130,0)');
       ctx.fillStyle = fg; ctx.fillRect(0, base - H * 0.08, W, H * 0.13);
     }
+    /* a faint campfire glow at the bottom, flickering */
+    var fl = 0.16 + Math.sin(t * 7) * 0.02 + Math.sin(t * 13) * 0.015;
+    var cg = ctx.createRadialGradient(W / 2, H * 1.05, 10, W / 2, H * 1.05, Math.max(W, H) * 0.55);
+    cg.addColorStop(0, 'rgba(255,150,70,' + fl + ')'); cg.addColorStop(1, 'rgba(255,150,70,0)');
+    ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
     /* two faint eyes in the trees, now and then */
     var e = Math.sin(t * 0.4);
     if (e > 0.92) {

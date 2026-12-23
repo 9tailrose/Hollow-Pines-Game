@@ -44,7 +44,19 @@ HP.ui = (function () {
 
   UI.prompt = function (text) {
     var p = $('prompt');
-    if (p.textContent !== text) p.textContent = text || '';
+    text = text || '';
+    if (p.getAttribute('data-text') !== text) {
+      p.setAttribute('data-text', text);
+      p.textContent = '';
+      /* "E: Read the note" -> a key cap "E" and the words */
+      var m = text.match(/^([A-Z]+): (.*)$/);
+      if (m) {
+        var k = document.createElement('kbd');
+        k.textContent = m[1];
+        p.appendChild(k);
+        p.appendChild(document.createTextNode(m[2]));
+      } else p.textContent = text;
+    }
     p.classList.toggle('show', !!text);
   };
 

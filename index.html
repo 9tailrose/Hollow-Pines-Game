@@ -11,61 +11,80 @@
 <body>
 <canvas id="game"></canvas>
 
+<!-- Small icons drawn with SVG code (no image files) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-food" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11c2 1 12 1 14 0" stroke="currentColor" stroke-width="1.5" fill="none"/></symbol>
+    <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3c3 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 3-6.5 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 14a3 3 0 0 0 3 3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-energy" viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 8-11h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-light" viewBox="0 0 24 24"><path d="M4 10h8l4-3v10l-4-3H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 8l2-1M19 12h3M19 16l2 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-use" viewBox="0 0 24 24"><path d="M8 12V5a1.6 1.6 0 0 1 3.2 0v6M11.2 10V8.5a1.6 1.6 0 0 1 3.2 0V11M14.4 10.5a1.6 1.6 0 0 1 3.2 0V15c0 3.5-2.4 6-6 6s-5-2-6.5-4.5L3.4 13a1.5 1.5 0 0 1 2.4-1.7L8 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hide" viewBox="0 0 24 24"><path d="M3 18V8M3 14h18v4M7 14v-3h11a3 3 0 0 1 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="11" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-journal" viewBox="0 0 24 24"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h6M9 11h5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
 <!-- In-game display -->
 <div id="hud" class="hidden">
   <div id="clockBox">
-    <div id="clock">17:00</div>
-    <div id="nightName"></div>
-    <div id="objective"></div>
+    <div class="tag-rope"></div>
+    <div class="clock-tag"><div id="clock">17:00</div><div id="nightName"></div></div>
+    <div id="objective" class="strip"></div>
   </div>
-  <div id="bars">
-    <div class="bar"><span>Food</span><div class="track"><i id="barFood"></i></div></div>
-    <div class="bar"><span>Water</span><div class="track"><i id="barWater"></i></div></div>
-    <div class="bar"><span>Energy</span><div class="track"><i id="barStamina"></i></div></div>
-    <div class="bar"><span id="lightIcon">Light</span><div class="track"><i id="barBattery"></i></div></div>
+  <div id="bars" class="wood">
+    <div class="bar"><svg class="ico"><use href="#i-food"/></svg><span>Food</span><div class="track"><i id="barFood"></i></div></div>
+    <div class="bar"><svg class="ico"><use href="#i-water"/></svg><span>Water</span><div class="track"><i id="barWater"></i></div></div>
+    <div class="bar"><svg class="ico"><use href="#i-energy"/></svg><span>Energy</span><div class="track"><i id="barStamina"></i></div></div>
+    <div class="bar" id="lightIcon"><svg class="ico"><use href="#i-light"/></svg><span>Light</span><div class="track"><i id="barBattery"></i></div></div>
   </div>
-  <div id="toast"></div>
-  <div id="prompt"></div>
+  <div id="toast" class="strip"></div>
+  <div id="prompt" class="wood"></div>
 </div>
 
 <!-- Phone controls -->
 <div id="touch" class="hidden">
   <div id="stick"><div id="knob"></div></div>
   <div id="tbtns">
-    <button data-act="light">Light</button>
-    <button data-act="use">Use</button>
-    <button data-act="hide">Hide</button>
-    <button data-act="journal">Journal</button>
+    <button data-act="light"><svg class="ico"><use href="#i-light"/></svg>Light</button>
+    <button data-act="use"><svg class="ico"><use href="#i-use"/></svg>Use</button>
+    <button data-act="hide"><svg class="ico"><use href="#i-hide"/></svg>Hide</button>
+    <button data-act="journal"><svg class="ico"><use href="#i-journal"/></svg>Journal</button>
   </div>
   <button id="tpause" data-act="pause" aria-label="Pause">II</button>
 </div>
 
 <!-- Screens -->
 <section id="scrTitle" class="screen">
-  <div class="panel title">
-    <h1>HOLLOW PINES</h1>
-    <p class="tag">The bus crashed. Everyone is gone.<br>Something hunts here at night.</p>
-    <button data-cmd="new">New game</button>
-    <button data-cmd="continue" id="btnContinue" class="hidden">Continue</button>
-    <button data-cmd="howto">How to play</button>
-    <button data-cmd="journal">Journal</button>
-    <p id="titleInfo" class="small"></p>
-    <p class="small">Use headphones for the best sound.</p>
+  <div class="title-wrap">
+    <div class="ropes"><i></i><i></i></div>
+    <h1 class="arch wood"><span>HOLLOW PINES</span></h1>
+    <div class="camp-tag paper-tag">Summer camp</div>
+    <p class="tagline">The bus crashed. Everyone is gone.<br>Something hunts here at night.</p>
+    <div class="signs">
+      <button class="sign" data-cmd="new">New game</button>
+      <button class="sign hidden" data-cmd="continue" id="btnContinue">Continue</button>
+      <button class="sign" data-cmd="howto">How to play</button>
+      <button class="sign" data-cmd="journal">Journal</button>
+    </div>
+    <p id="titleInfo" class="hint"></p>
+    <p class="hint">Use headphones for the best sound.</p>
   </div>
 </section>
 
 <section id="scrConfirm" class="screen">
-  <div class="panel">
-    <h2>New game?</h2>
-    <p>Your saved progress and notes will be erased.</p>
-    <button data-cmd="confirmNew">Yes, start a new game</button>
-    <button data-cmd="cancelNew">No, go back</button>
+  <div class="board">
+    <div class="paper pinned">
+      <h2>New game?</h2>
+      <p>Your saved progress and notes will be erased.</p>
+    </div>
+    <button class="sign" data-cmd="confirmNew">Yes, start a new game</button>
+    <button class="sign" data-cmd="cancelNew">No, go back</button>
   </div>
 </section>
 
 <section id="scrHowto" class="screen">
-  <div class="panel wide">
-    <h2>How to play</h2>
+  <div class="paper sheet taped wide">
+    <h2>CAMP RULES</h2>
     <div class="cols">
       <div>
         <h3>Your goal</h3>
@@ -88,80 +107,86 @@
       <div>
         <h3>Computer</h3>
         <table>
-          <tr><td>W A S D / Arrows</td><td>Walk</td></tr>
-          <tr><td>Shift (hold)</td><td>Run (loud!)</td></tr>
-          <tr><td>F</td><td>Flashlight on / off</td></tr>
-          <tr><td>E</td><td>Use, read, pick up</td></tr>
-          <tr><td>H</td><td>Hide / come out</td></tr>
-          <tr><td>J</td><td>Journal</td></tr>
-          <tr><td>Esc</td><td>Pause</td></tr>
+          <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows</td><td>Walk</td></tr>
+          <tr><td><kbd>Shift</kbd> (hold)</td><td>Run (loud!)</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Flashlight on / off</td></tr>
+          <tr><td><kbd>E</kbd></td><td>Use, read, pick up</td></tr>
+          <tr><td><kbd>H</kbd></td><td>Hide / come out</td></tr>
+          <tr><td><kbd>J</kbd></td><td>Journal</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Pause</td></tr>
         </table>
         <h3>Phone</h3>
         <table>
           <tr><td>Left stick</td><td>Walk. Push to the edge to run.</td></tr>
           <tr><td>Buttons</td><td>Light, Use, Hide, Journal</td></tr>
         </table>
-        <p class="small">Circles around you show your noise. Red circles are loud.</p>
+        <p class="note-line">Circles around you show your noise. Red circles are loud.</p>
       </div>
     </div>
-    <button data-cmd="howtoDone" id="howtoBtn">Back</button>
+    <button class="sign" data-cmd="howtoDone" id="howtoBtn">Back</button>
   </div>
 </section>
 
 <section id="scrJournal" class="screen">
-  <div class="panel wide journal">
-    <h2>Journal</h2>
-    <p id="journalCount" class="small"></p>
-    <div class="jwrap">
+  <div class="notebook">
+    <div class="page left">
+      <h2>Journal</h2>
+      <p id="journalCount" class="count"></p>
       <div id="journalList"></div>
-      <div id="journalBody" class="paper"></div>
     </div>
-    <button data-cmd="closeJournal">Close (J)</button>
+    <div class="spiral"></div>
+    <div class="page right">
+      <div id="journalBody"></div>
+    </div>
+    <button class="sign close" data-cmd="closeJournal">Close (J)</button>
   </div>
 </section>
 
 <section id="scrNote" class="screen">
-  <div class="panel note">
-    <p id="noteNew" class="small hidden">New note added to your journal.</p>
-    <h2 id="noteTitle"></h2>
-    <div id="noteBody" class="paper"></div>
-    <button data-cmd="closeNote">Close (E)</button>
+  <div class="note-wrap">
+    <div class="paper sheet taped tilt">
+      <p id="noteNew" class="stamp hidden">New note in your journal</p>
+      <h2 id="noteTitle"></h2>
+      <div id="noteBody"></div>
+    </div>
+    <button class="sign" data-cmd="closeNote">Close (E)</button>
   </div>
 </section>
 
 <section id="scrPause" class="screen">
-  <div class="panel">
-    <h2>Paused</h2>
-    <button data-cmd="resume">Resume</button>
-    <button data-cmd="howto">How to play</button>
-    <button data-cmd="journal">Journal</button>
-    <button data-cmd="quit">Quit to title</button>
-    <p class="small">Your notes are saved. A night starts again from the evening.</p>
+  <div class="board">
+    <div class="paper pinned"><h2>Paused</h2><p>Your notes are saved. A night starts again from the evening.</p></div>
+    <button class="sign" data-cmd="resume">Resume</button>
+    <button class="sign" data-cmd="howto">How to play</button>
+    <button class="sign" data-cmd="journal">Journal</button>
+    <button class="sign" data-cmd="quit">Quit to title</button>
   </div>
 </section>
 
-<section id="scrWin" class="screen">
-  <div class="panel dawn">
-    <h2>Dawn</h2>
-    <p id="winText"></p>
-    <p id="winNext" class="small"></p>
-    <button data-cmd="nextNight" id="btnNext" class="hidden">Continue</button>
-    <button data-cmd="retry" id="btnReplay">Play this night again</button>
-    <button data-cmd="title">Title screen</button>
+<section id="scrWin" class="screen dawn-bg">
+  <div class="board dawn">
+    <div class="paper pinned">
+      <h2>Dawn</h2>
+      <p id="winText"></p>
+      <p id="winNext" class="note-line"></p>
+    </div>
+    <button class="sign hidden" data-cmd="nextNight" id="btnNext">Continue</button>
+    <button class="sign" data-cmd="retry" id="btnReplay">Play this night again</button>
+    <button class="sign" data-cmd="title">Title screen</button>
   </div>
 </section>
 
 <section id="scrLose" class="screen">
-  <div class="panel">
-    <h2>It found you.</h2>
-    <p id="loseHint"></p>
-    <button data-cmd="retry">Try again</button>
-    <button data-cmd="title">Title screen</button>
+  <div class="board lose">
+    <h2 class="scratch">It found you.</h2>
+    <div class="paper pinned"><p id="loseHint"></p></div>
+    <button class="sign" data-cmd="retry">Try again</button>
+    <button class="sign" data-cmd="title">Title screen</button>
   </div>
 </section>
 
 <div id="caption"></div>
-<button id="skipBtn" class="hidden" data-cmd="skip">Skip &#9654;</button>
+<button id="skipBtn" class="sign hidden" data-cmd="skip">Skip &#9654;</button>
 <div id="fade"></div>
 
 <!-- Core -->
