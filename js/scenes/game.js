@@ -175,7 +175,7 @@ HP.game = (function () {
       case 'door':
         var d = it.door;
         if (!d.locked && U.circleRect(p.x, p.y, p.r, d)) { G.toast('Step away from the door first.', 2); break; }
-        d.locked = !d.locked; A.lock();
+        d.locked = !d.locked; d.forced = false; A.lock();
         G.emitNoise(d.cx, d.cy, 120, false, 'door');
         G.toast(d.locked ? 'You lock the door.' : 'You unlock the door.', 2);
         break;

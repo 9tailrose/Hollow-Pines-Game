@@ -173,11 +173,12 @@ HP.Creature.prototype = {
         if (this.bangT <= 0) { this.bangT = 0.8 + Math.random() * 0.5; HP.audio.doorRattle(Math.max(0.3, vol), pan); g.shake = 4; }
         if (this.waitT <= 0) {
           this.bangDoor.locked = false;
+          this.bangDoor.forced = true;   // the player DID lock it: later searches check only the closet
           HP.audio.doorOpen(1, pan);
           g.toast('The door bursts open!', 3);
           this.state = this.prevState === 'search' ? 'search' : 'chase';
           if (this.state === 'chase') { this.repathT = 0; this.loseT = 0; }
-          else this.goTo(this.search.b.door.inside.x, this.search.b.door.inside.y);
+          else { this.search.step = 'enter'; this.goTo(this.search.b.door.inside.x, this.search.b.door.inside.y); }
         }
         break;
 
@@ -197,8 +198,9 @@ HP.Creature.prototype = {
     var s = this.search, g = this.g, p = g.player, b = s.b, cfg = this.cfg;
     if (s.step === 'toDoor') {
       if (this.followPath(dt, cfg.searchSpeed)) {
-        /* Door not locked? Then it searches everything. */
-        s.thorough = !b.door.locked && !s.banged;
+        /* Did the player leave the door unlocked? Then it searches everything.
+         * A door it broke open (forced) counts as locked. */
+        s.thorough = !b.door.locked && !b.door.forced;
         s.step = 'enter';
         this.goTo(b.door.inside.x, b.door.inside.y);
       }
