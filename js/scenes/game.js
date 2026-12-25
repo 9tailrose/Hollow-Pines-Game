@@ -36,6 +36,7 @@ HP.game = (function () {
     for (var i = 0; i < 40; i++) G.fog.push({ x: rnd() * n.map.width, y: rnd() * n.map.height, r: 160 + rnd() * 260, v: 6 + rnd() * 10 });
     G.updateCamera(0, true);
     HP.cam3d.init(G);
+    HP.combat.init(G);
     if (HP.gl.ok) HP.render3d.setup(G.world);
     HP.audio.startWind(0.18);
     HP.ui.showHUD(true);
@@ -128,6 +129,7 @@ HP.game = (function () {
       case 'read': return k + ': ' + (it.label || 'Look');
       case 'radio': return k + ': ' + (G.radioOn ? 'Turn the radio off' : 'Turn the radio on');
       case 'stash': return k + ': ' + it.stash.label;
+      case 'workbench': return k + ': Use the workbench (upgrades)';
       case 'bush':
         if (!HP.save.hasNote('n1_berries')) return k + ': Eat the berries';
         return k + ': ' + (it.bush.berry === 'red' ? 'Eat red berries (safe)' : 'Eat white berries (bad!)');
@@ -197,6 +199,7 @@ HP.game = (function () {
       case 'stash': searchStash(it); break;
       case 'bush': eatBerries(it); break;
       case 'lockdoor': tryLockedDoor(it); break;
+      case 'workbench': HP.ui.openBench(); break;
     }
   }
 
@@ -219,6 +222,7 @@ HP.game = (function () {
         case 'battery': p.battery = Math.min(100, p.battery + 60); found.push('batteries'); break;
         case 'key': p.keys[g.key] = g.name; found.push(g.name); break;
         case 'note': note = G.night.notes.filter(function (n) { return n.id === g.note; })[0]; if (note) found.push('a note'); break;
+        default: HP.combat.give(G, g, found);
       }
     });
     A.pickup();
@@ -285,6 +289,8 @@ HP.game = (function () {
   }
   function openLockedDoor(it, msg) {
     it.door.locked = false; it.door.open = true; it.done = true;
+    /* a hideout (ranger station): after you open it, you can lock it from inside */
+    if (it.door.building.relock) G.world.inter.push({ kind: 'door', door: it.door, x: it.door.cx, y: it.door.cy, r: 56, done: false });
     HP.audio.doorOpen && HP.audio.doorOpen();
     G.toast(msg, 3);
   }
@@ -339,6 +345,7 @@ HP.game = (function () {
     if (G.state !== 'play') return;
     G.state = 'dawn'; G.endT = 0;
     HP.save.addLooted(G.world.inter.filter(function (it) { return it.kind === 'stash' && it.done; }).map(function (it) { return it.stash.id; }));
+    HP.save.setGear(G.gear.save());   // weapons, parts and upgrades stay for the next night
     G.creature.state = 'dormant';
     if (G.player.hidden) exitHide();
     HP.audio.stopLoop('drone', 3);
@@ -374,7 +381,8 @@ HP.game = (function () {
         else if (near) use(near);
       }
       if (inp.consume('eat')) G.usePack('best');
-      for (var si = 1; si <= 4; si++) if (inp.consume('slot' + si)) G.usePack(si - 1);
+      if (inp.consume('craft')) HP.ui.openCraft();
+      for (var si = 1; si <= 5; si++) if (inp.consume('slot' + si)) G.usePack(si - 1);
       if (inp.consume('hide')) {
         if (p.hidden) exitHide();
         else if (near && near.kind === 'hide') use(near);
@@ -382,6 +390,7 @@ HP.game = (function () {
       }
 
       c.update(dt);
+      HP.combat.update(dt, G);
 
       if (G.radioOn) { G.radioT -= dt; if (G.radioT <= 0) G.radioOn = false; }
       if (m >= 780) G.win();

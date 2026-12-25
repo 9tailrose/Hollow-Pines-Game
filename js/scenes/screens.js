@@ -27,6 +27,18 @@ HP.ui = (function () {
       var s = e.target.closest('[data-slot]');
       if (s && HP.game.player && HP.game.state === 'play' && !UI.modal) HP.game.usePack(+s.getAttribute('data-slot'));
     });
+    /* craft and workbench buttons; the weapon box changes weapon (tap the tool line: change tool) */
+    document.addEventListener('click', function (e) {
+      var g = HP.game, b = e.target.closest('[data-craft],[data-up]');
+      if (b && g.gear) {
+        var ok = b.hasAttribute('data-craft') ? HP.combat.craft(g, b.getAttribute('data-craft')) : HP.combat.upgrade(g, b.getAttribute('data-up'));
+        if (ok) g.toast(b.hasAttribute('data-craft') ? 'You made it. (That made a little noise.)' : 'Upgrade done!', 2);
+        UI.drawCraft();
+        return;
+      }
+      var wb = e.target.closest('#weapon');
+      if (wb && g.gear && !UI.modal) HP.input.tap(e.target.closest('#wTool') ? 'nextTool' : 'weapon');
+    });
     /* keypad buttons and number keys */
     document.addEventListener('click', function (e) {
       var k = e.target.closest('[data-k]');
@@ -42,6 +54,42 @@ HP.ui = (function () {
 
   /* ---- Keypad (a code lock) ---- */
   var kp = { code: '', cb: null };
+  /* ---- Craft sheet (C) and workbench (upgrades) share one screen ---- */
+  UI.openCraft = function () { UI.craftMode = 'craft'; UI.drawCraft(); UI.showScreen('scrCraft'); };
+  UI.openBench = function () { UI.craftMode = 'bench'; UI.drawCraft(); UI.showScreen('scrCraft'); };
+  UI.drawCraft = function () {
+    var g = HP.game, gear = g.gear, I = HP.items, bench = UI.craftMode === 'bench';
+    if (!gear) return;
+    $('craftTitle').textContent = bench ? 'Workbench - upgrades' : 'Craft';
+    var have = [];
+    Object.keys(I.parts).forEach(function (k) { have.push(I.parts[k] + ': ' + gear.parts[k]); });
+    have.push('cans: ' + gear.tools.cans, 'bullets: ' + gear.ammo.bullets, 'shells: ' + gear.ammo.shells);
+    $('craftParts').textContent = 'You have - ' + have.join(' | ');
+    var list = $('craftList');
+    list.textContent = '';
+    (bench ? I.upgrades : I.recipes).forEach(function (r) {
+      var row = document.createElement('div'); row.className = 'craft-row';
+      var done = bench && gear.up[r.id], needW = bench && r.need && !gear.weapons[r.need];
+      if (done) row.classList.add('done');
+      var b = document.createElement('b'); b.textContent = r.name; row.appendChild(b);
+      var p = document.createElement('p'); p.textContent = r.info + (needW ? ' (Find the ' + I.weapons[r.need].name.toLowerCase() + ' first.)' : ''); row.appendChild(p);
+      var c = document.createElement('div'); c.className = 'cost';
+      Object.keys(r.cost).forEach(function (k, i) {
+        if (i) c.appendChild(document.createTextNode(', '));
+        var sp = document.createElement('span'); sp.textContent = I.label(k, r.cost[k]);
+        if (gear.count(k) < r.cost[k]) sp.className = 'no';
+        c.appendChild(sp);
+      });
+      row.appendChild(c);
+      var btn = document.createElement('button');
+      btn.setAttribute(bench ? 'data-up' : 'data-craft', r.id);
+      btn.textContent = done ? 'Done' : bench ? 'Build' : 'Make';
+      btn.disabled = done || needW || !gear.have(r.cost);
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+  };
+
   UI.openKeypad = function (cb) {
     kp.code = ''; kp.cb = cb;
     showCode(false);
@@ -135,6 +183,19 @@ HP.ui = (function () {
         el.setAttribute('aria-label', el.title);
         el.innerHTML = '<i>' + (i + 1) + '</i>' + (it ? '<svg class="ico"><use href="#i-' + (it.type === 'food' ? 'food' : 'water') + '"/></svg>' : '');
       });
+    }
+    /* weapon box and crosshair */
+    if (g.gear) {
+      var h = HP.combat.hudText(g);
+      if ($('wName').textContent !== h.name) $('wName').textContent = h.name;
+      if ($('wAmmo').textContent !== h.ammo) $('wAmmo').textContent = h.ammo;
+      var tl = h.tool ? (HP.input.isTouchDevice() ? 'Tool: ' : 'G: ') + h.tool : '';
+      if ($('wTool').textContent !== tl) $('wTool').textContent = tl;
+      $('wDur').classList.toggle('hidden', h.dur < 0);
+      if (h.dur >= 0) { var s = $('wDur').firstChild; s.style.width = Math.round(h.dur * 100) + '%'; s.style.background = h.dur < 0.3 ? '#d0553a' : '#9ccf72'; }
+      $('cross').classList.toggle('hidden', !(HP.settings.looks() && !p.hidden));
+      var five = document.querySelector('#pack [data-slot="4"]');
+      if (five) five.classList.toggle('hidden', HP.Player.PACK_SIZE < 5);
     }
     var names = Object.keys(p.keys || {}).map(function (k) { return p.keys[k]; });
     var kt = names.length ? 'Keys: ' + names.join(', ') : '';

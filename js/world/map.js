@@ -72,6 +72,7 @@ HP.World = function (night) {
         b.spots[f.kind] = wf;
         addInter({ kind: 'hide', spot: f.kind, furn: wf, building: b, x: wf.use.x, y: wf.use.y, r: 44 });
       }
+      if (f.kind === 'bench') addInter({ kind: 'workbench', x: wf.x + wf.w / 2, y: wf.y - 22, r: 54 });
       if (f.kind === 'boat') addInter({ kind: 'read', key: 'boat', x: wf.x + wf.w / 2, y: wf.y + wf.h + 20, r: 50, label: 'Look at the boat' });
     });
     self.buildings.push(b);

@@ -96,26 +96,29 @@ HP.nights.register({
       },
       {
         id: 'cabin4', name: 'CABIN 4', x: 1440, y: 300, w: 240, h: 180,
-        door: { side: 's', at: 0.5, w: 64, open: true },
+        door: { side: 's', at: 0.5, w: 64, open: true }, lockable: true, safe: true,
         furniture: [
+          { kind: 'bed', x: 18, y: 22, w: 70, h: 120, use: { x: 112, y: 82 } },
           { kind: 'shelf', x: 150, y: 14, w: 70, h: 30 },
-          { kind: 'table', x: 30, y: 60, w: 60, h: 40 }
+          { kind: 'table', x: 150, y: 110, w: 60, h: 40 }
         ]
       },
       {
         id: 'cabin5', name: 'CABIN 5', x: 2050, y: 280, w: 260, h: 190,
-        door: { side: 's', at: 0.4, w: 64, open: true },
+        door: { side: 's', at: 0.4, w: 64, open: true }, lockable: true, safe: true,
         furniture: [
-          { kind: 'table', x: 150, y: 70, w: 70, h: 44 },
+          { kind: 'bed', x: 172, y: 30, w: 70, h: 120, use: { x: 148, y: 90 } },
+          { kind: 'table', x: 20, y: 70, w: 60, h: 44 },
           { kind: 'shelf', x: 20, y: 14, w: 80, h: 30 }
         ]
       },
       {
         id: 'ranger', name: 'RANGER STATION', x: 400, y: 330, w: 320, h: 220,
-        door: { side: 's', at: 0.5, w: 64, lock: { type: 'key', key: 'rangerKey', name: "the ranger's key" } },
+        door: { side: 's', at: 0.5, w: 64, lock: { type: 'key', key: 'rangerKey', name: "the ranger's key" } }, safe: true, relock: true,
         furniture: [
           { kind: 'table', x: 40, y: 30, w: 90, h: 50 },
-          { kind: 'shelf', x: 220, y: 14, w: 80, h: 30 }
+          { kind: 'shelf', x: 220, y: 14, w: 80, h: 30 },
+          { kind: 'bed', x: 230, y: 95, w: 70, h: 110, use: { x: 205, y: 150 } }
         ]
       },
       {
@@ -254,17 +257,21 @@ HP.nights.register({
   /* ---------- Places to search (each gives everything once) ----------
    * give: food (label, amount), bottle (water), battery, key, note (id). */
   stashes: [
-    { id: 's_workshop', x: 1650, y: 1845, label: 'Search the shelf', give: [{ kind: 'key', key: 'rangerKey', name: "the ranger's key" }, { kind: 'battery' }] },
-    { id: 's_cabin4', x: 1625, y: 374, label: 'Search the cupboard', give: [{ kind: 'food', label: 'a can of soup', amount: 35 }, { kind: 'food', label: 'old crackers', amount: 20 }] },
-    { id: 's_cabin5', x: 2110, y: 420, label: 'Search the backpack', give: [{ kind: 'food', label: 'trail mix', amount: 25 }, { kind: 'bottle' }] },
-    { id: 's_ranger_desk', x: 485, y: 438, label: 'Search the desk', give: [{ kind: 'food', label: 'canned chili', amount: 40 }, { kind: 'battery' }, { kind: 'note', note: 'n1_ranger' }] },
-    { id: 's_ranger_shelf', x: 660, y: 402, label: 'Search the shelf', give: [{ kind: 'food', label: 'canned corn', amount: 35 }, { kind: 'bottle' }] },
-    { id: 's_bus_seats', x: 640, y: 2778, label: 'Search under the seats', give: [{ kind: 'food', label: 'a bag of chips', amount: 20 }, { kind: 'food', label: 'a chocolate bar', amount: 25 }] },
-    { id: 's_bus_pack', x: 880, y: 2778, label: 'Search a backpack', give: [{ kind: 'bottle' }, { kind: 'note', note: 'n1_bus' }] },
-    { id: 's_shop_counter', x: 3586, y: 2556, label: 'Search the counter', give: [{ kind: 'food', label: 'beef jerky', amount: 30 }] },
-    { id: 's_shop_shelf', x: 3730, y: 2626, label: 'Search the shelves', give: [{ kind: 'bottle' }] },
-    { id: 's_store_shelf', x: 3950, y: 2572, label: 'Search the shelves', give: [{ kind: 'food', label: 'canned stew', amount: 40 }, { kind: 'food', label: 'canned fruit', amount: 35 }, { kind: 'bottle' }, { kind: 'bottle' }] },
-    { id: 's_store_boxes', x: 3900, y: 2640, label: 'Search the boxes', give: [{ kind: 'food', label: 'canned beans', amount: 40 }, { kind: 'battery' }] }
+    { id: 's_workshop', x: 1650, y: 1845, label: 'Search the shelf', give: [{ kind: 'key', key: 'rangerKey', name: "the ranger's key" }, { kind: 'battery' }, { kind: 'part', p: 'scrap', n: 2 }, { kind: 'part', p: 'tape', n: 1 }, { kind: 'tool', t: 'traps', n: 1 }] },
+    { id: 's_cabin4', x: 1625, y: 374, label: 'Search the cupboard', give: [{ kind: 'food', label: 'a can of soup', amount: 35 }, { kind: 'food', label: 'old crackers', amount: 20 }, { kind: 'part', p: 'planks', n: 2 }, { kind: 'part', p: 'nails', n: 2 }] },
+    { id: 's_cabin5', x: 2110, y: 420, label: 'Search the backpack', give: [{ kind: 'food', label: 'trail mix', amount: 25 }, { kind: 'bottle' }, { kind: 'part', p: 'cloth', n: 2 }, { kind: 'tool', t: 'firecrackers', n: 1 }] },
+    { id: 's_ranger_desk', x: 485, y: 438, label: 'Search the desk', give: [{ kind: 'weapon', w: 'revolver', mag: 3 }, { kind: 'ammo', a: 'bullets', n: 3 }, { kind: 'battery' }, { kind: 'note', note: 'n1_ranger' }] },
+    { id: 's_ranger_shelf', x: 660, y: 402, label: 'Search the shelf', give: [{ kind: 'food', label: 'canned chili', amount: 40 }, { kind: 'bottle' }, { kind: 'part', p: 'powder', n: 1 }, { kind: 'tool', t: 'flares', n: 1 }] },
+    { id: 's_bus_seats', x: 640, y: 2778, label: 'Search under the seats', give: [{ kind: 'food', label: 'a bag of chips', amount: 20 }, { kind: 'food', label: 'a chocolate bar', amount: 25 }, { kind: 'part', p: 'scrap', n: 2 }] },
+    { id: 's_bus_pack', x: 880, y: 2778, label: 'Search a backpack', give: [{ kind: 'weapon', w: 'bat' }, { kind: 'bottle' }, { kind: 'note', note: 'n1_bus' }] },
+    { id: 's_shop_counter', x: 3586, y: 2556, label: 'Search the counter', give: [{ kind: 'food', label: 'beef jerky', amount: 30 }, { kind: 'part', p: 'tape', n: 1 }, { kind: 'tool', t: 'firecrackers', n: 2 }] },
+    { id: 's_shop_shelf', x: 3730, y: 2626, label: 'Search the shelves', give: [{ kind: 'bottle' }, { kind: 'part', p: 'cloth', n: 1 }, { kind: 'part', p: 'scrap', n: 1 }] },
+    { id: 's_store_shelf', x: 3950, y: 2572, label: 'Search the shelves', give: [{ kind: 'food', label: 'canned stew', amount: 40 }, { kind: 'food', label: 'canned fruit', amount: 35 }, { kind: 'bottle' }, { kind: 'weapon', w: 'shotgun', mag: 1 }] },
+    { id: 's_store_boxes', x: 3900, y: 2640, label: 'Search the boxes', give: [{ kind: 'food', label: 'canned beans', amount: 40 }, { kind: 'battery' }, { kind: 'ammo', a: 'shells', n: 2 }, { kind: 'part', p: 'powder', n: 2 }] },
+    { id: 's_kitchen_bin', x: 2600, y: 1400, label: 'Search the trash bin', give: [{ kind: 'tool', t: 'cans', n: 3 }, { kind: 'part', p: 'cloth', n: 1 }] },
+    { id: 's_dock_box', x: 2700, y: 1985, label: 'Search the toolbox', give: [{ kind: 'part', p: 'nails', n: 2 }, { kind: 'part', p: 'planks', n: 2 }, { kind: 'part', p: 'scrap', n: 1 }] },
+    { id: 's_cabin3_box', x: 2330, y: 1120, label: 'Search the box under the table', give: [{ kind: 'tool', t: 'cans', n: 2 }, { kind: 'part', p: 'tape', n: 1 }] },
+    { id: 's_workshop_axe', x: 1350, y: 1950, label: 'Look behind the boat', give: [{ kind: 'weapon', w: 'axe' }] }
   ],
 
   /* ---------- Things you can read ---------- */
@@ -300,7 +307,10 @@ HP.nights.register({
       return 'Explore. Before 21:00, go to Cabin 3.';
     }
     var b = g.world.buildingAt(p.x, p.y);
-    if (!b || !b.safe) return 'Walk slowly to Cabin 3.';
+    var cr = g.creature;
+    if (cr && (cr.state === 'flee' || cr.state === 'lurk')) return 'It ran away. It will come back to where you scared it. Hide somewhere new!';
+    if (!b || !b.safe) return cr && cr.burned.cabin3 ? 'Cabin 3 is not safe now. Hide in Cabin 4, Cabin 5 or the ranger station.' : 'Walk slowly to Cabin 3.';
+    if (cr && cr.burned[b.id]) return 'It knows this place now. Find a new place to hide!';
     if (!b.door.locked) return 'Lock the door (E at the door).';
     if (!p.hidden) return 'Hide under the bed (H).';
     return 'Stay still. Survive until 06:00.';
@@ -312,6 +322,7 @@ HP.nights.register({
     bed: 'It searched everything because the door was open. Lock the door first.',
     inside: 'It heard you inside. Lock the door and hide under the bed.',
     outside: 'It hears running. Walk slowly at night, and get inside.',
-    light: 'It saw your flashlight. Turn it off (F) when it is near.'
+    light: 'It saw your flashlight. Turn it off (F) when it is near.',
+    burned: 'It came back to the place where you scared it. After you scare it away, hide somewhere new.'
   }
 });

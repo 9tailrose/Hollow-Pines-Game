@@ -15,7 +15,8 @@ HP.input = (function () {
     ShiftLeft: 'run', ShiftRight: 'run', KeyF: 'light', KeyE: 'use',
     KeyH: 'hide', KeyJ: 'journal', Escape: 'pause', KeyP: 'pause',
     Enter: 'confirm', Space: 'confirm', KeyQ: 'eat',
-    Digit1: 'slot1', Digit2: 'slot2', Digit3: 'slot3', Digit4: 'slot4', KeyV: 'view',
+    Digit1: 'slot1', Digit2: 'slot2', Digit3: 'slot3', Digit4: 'slot4', Digit5: 'slot5', KeyV: 'view',
+    KeyK: 'attack', KeyR: 'reload', KeyX: 'weapon', KeyG: 'tool', KeyZ: 'nextTool', KeyC: 'craft',
     BracketRight: 'debugTime', BracketLeft: 'debugCreature'
   };
 
@@ -51,8 +52,14 @@ HP.input = (function () {
     if (document.pointerLockElement || look.drag) { look.dx += mx; look.dy += my; }
   });
   window.addEventListener('mouseup', function () { look.drag = false; });
+  window.addEventListener('wheel', function (e) {
+    if (HP.main && HP.main.mode === 'game' && !(HP.ui && HP.ui.modal) && Math.abs(e.deltaY) > 4) { press('weapon'); release('weapon'); }
+  }, { passive: true });
   function setupLook(canvas) {
     canvas.addEventListener('mousedown', function (e) {
+      var inGame = HP.main && HP.main.mode === 'game';
+      /* a click attacks (in the look views: once the mouse is locked) */
+      if (inGame && e.button === 0 && (!looking() || document.pointerLockElement)) { press('attack'); release('attack'); }
       if (!looking()) return;
       look.drag = true;
       if (!document.pointerLockElement && canvas.requestPointerLock) {

@@ -168,6 +168,37 @@ HP.audio = (function () {
     A.noise({ type: 'bandpass', freq: 3000, gain: 0.15, dur: 0.08, delay: 0.3 });
   };
 
+  /* ---- Defense sounds (all made from noise and tones) ---- */
+  A.gunshot = function (big) {
+    A.noise({ type: 'lowpass', freq: big ? 2600 : 3800, freqTo: 200, gain: big ? 1.1 : 0.9, dur: big ? 0.9 : 0.6, q: 0.7 });
+    A.noise({ type: 'highpass', freq: 2500, gain: 0.5, dur: 0.08 });
+    A.tone({ type: 'sine', freq: big ? 70 : 95, slideTo: 35, gain: 0.6, dur: 0.35 });
+    A.noise({ type: 'lowpass', freq: 600, gain: 0.25, dur: 1.6, delay: 0.15, brown: true });   // echo in the trees
+  };
+  A.dryFire = function () { A.noise({ type: 'highpass', freq: 4000, gain: 0.12, dur: 0.03 }); };
+  A.reload = function (big) {
+    A.noise({ type: 'bandpass', freq: 2200, gain: 0.12, dur: 0.05, q: 4 });
+    A.noise({ type: 'bandpass', freq: big ? 900 : 1800, gain: 0.14, dur: 0.07, q: 3, delay: big ? 0.35 : 0.25 });
+  };
+  A.swing = function () { A.noise({ type: 'bandpass', freq: 700, freqTo: 2400, gain: 0.12, dur: 0.22, q: 1.5 }); };
+  A.hit = function () {
+    A.noise({ type: 'lowpass', freq: 500, gain: 0.6, dur: 0.25, brown: true });
+    A.tone({ type: 'sine', freq: 120, slideTo: 50, gain: 0.4, dur: 0.2 });
+  };
+  A.shriek = function (pan) {   // the monster is scared: a high, hurt cry (not a scream of pain)
+    A.tone({ type: 'sawtooth', freq: 900, slideTo: 380, gain: 0.08, dur: 0.9, pan: pan });
+    A.tone({ type: 'sawtooth', freq: 1250, slideTo: 520, gain: 0.05, dur: 0.8, pan: pan, delay: 0.05 });
+    A.noise({ type: 'bandpass', freq: 1500, gain: 0.12, dur: 0.8, q: 2, pan: pan });
+  };
+  A.firecracker = function (pan) { A.noise({ type: 'highpass', freq: 900, gain: 0.7, dur: 0.12, pan: pan }); A.tone({ type: 'square', freq: 180, slideTo: 60, gain: 0.15, dur: 0.1, pan: pan }); };
+  A.fuse = function () { A.noise({ type: 'highpass', freq: 5000, gain: 0.06, dur: 1.0 }); };
+  A.flare = function () { A.noise({ type: 'highpass', freq: 3000, gain: 0.2, dur: 1.4, attack: 0.05 }); A.noise({ type: 'lowpass', freq: 800, gain: 0.08, dur: 3, delay: 0.5, brown: true }); };
+  A.clatter = function (pan) { for (var i = 0; i < 3; i++) A.noise({ type: 'bandpass', freq: 3000 + i * 700, gain: 0.25 - i * 0.06, dur: 0.07, q: 6, delay: i * 0.09, pan: pan }); };
+  A.trapSnap = function (pan) { A.noise({ type: 'highpass', freq: 1500, gain: 0.8, dur: 0.1, pan: pan }); A.tone({ type: 'square', freq: 220, slideTo: 90, gain: 0.2, dur: 0.15, pan: pan }); };
+  A.alarm = function (pan) { for (var i = 0; i < 6; i++) A.noise({ type: 'bandpass', freq: 2600 + (i % 3) * 600, gain: 0.3, dur: 0.06, q: 8, delay: i * 0.08, pan: pan }); };
+  A.hammer = function () { for (var i = 0; i < 4; i++) { A.noise({ type: 'lowpass', freq: 900, gain: 0.5, dur: 0.08, delay: i * 0.28 }); A.tone({ type: 'square', freq: 300, gain: 0.05, dur: 0.04, delay: i * 0.28 }); } };
+  A.craft = function () { A.noise({ type: 'bandpass', freq: 1500, gain: 0.1, dur: 0.3, q: 2 }); A.noise({ type: 'bandpass', freq: 800, gain: 0.1, dur: 0.2, q: 2, delay: 0.3 }); };
+
   A.pickup = function () {
     A.tone({ freq: 660, gain: 0.08, dur: 0.15 });
     A.tone({ freq: 880, gain: 0.08, dur: 0.25, delay: 0.1 });

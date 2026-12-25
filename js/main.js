@@ -110,6 +110,7 @@ HP.main = (function () {
         break;
       case 'closeNote': HP.ui.showScreen(null); break;
       case 'closeKeypad': HP.ui.showScreen(null); break;
+      case 'closeCraft': HP.ui.showScreen(null); break;
       case 'view': HP.game.cycleView(); break;
       case 'quality':
         HP.settings.set('quality', HP.settings.get('quality') === 'high' ? 'low' : 'high');
@@ -129,6 +130,8 @@ HP.main = (function () {
     var I = HP.input, ui = HP.ui;
     if (ui.isOpen('scrNote')) {
       if (I.consume('use') || I.consume('confirm') || I.consume('pause') || I.consume('journal')) ui.showScreen(null);
+    } else if (ui.isOpen('scrCraft')) {
+      if (I.consume('craft') || I.consume('pause') || I.consume('use')) ui.showScreen(null);
     } else if (ui.isOpen('scrKeypad')) {
       I.consume('use'); I.consume('confirm');
       if (I.consume('pause')) ui.showScreen(null);

@@ -114,3 +114,25 @@ js/main.js            start-up and main loop
 
 Open the game with `?debug=1` at the end of the address.
 Then `]` moves the clock forward, and `[` sends the creature to you.
+
+## Defend yourself
+
+You can find weapons, ammo and parts in the camp. You **cannot kill** the creature.
+A hit only scares it. When its fear is full, it runs into the trees.
+It comes back after 30–45 seconds, to the place where you scared it.
+It then searches that building everywhere (bed and closet), even with the door locked.
+So after a scare, hide in a **new** place: Cabin 4, Cabin 5 or the ranger station.
+
+| Thing | Where | What it does |
+| --- | --- | --- |
+| Baseball bat, fire axe | Bus, workshop | Melee. Breaks after some hits. Pushes it off you one time. |
+| Revolver, shotgun | Ranger desk, store room | Very loud. Ammo is rare. |
+| Cans, firecrackers | Many places | Throw (G) to make noise far from you. |
+| Flares | Ranger shelf | It will not walk into the red light. |
+| Bear trap, can alarm | Workshop, craft | Holds it / rings when it walks by. |
+| Boards | Craft | Nail on a door. It bangs longer. |
+
+Craft with **C**. Upgrade weapons at the **workbench** in the workshop.
+Weapons, parts and upgrades are saved when you survive a night.
+
+Files: `js/core/items.js` (data), `js/entities/combat.js` (attacks, throws, traps).

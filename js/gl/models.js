@@ -108,4 +108,53 @@ HP.Models = function () {
   });
   this.handLens = part(function (b) { b.beamM([2.65, 0.32, 0], [2.68, 0.32, 0], 0.44, '#fff6d8', 5, 8); });
   this.panel = function (w) { return self.panels[w] || (self.panels[w] = self.doorPanel(w)); };
+
+  /* ---------- Weapons (they point along +x, the grip is at 0) ---------- */
+  this.w = {
+    bat: part(function (b) {
+      b.beamM([-5, 0, 0], [10, 0, 0], 2.6, '#3a2a1c', 9, 8);
+      b.beamM([9, 0, 0], [22, 0, 0], 3.8, '#b88a52', 9, 8);
+      b.beamM([21, 0, 0], [36, 0, 0], 5.2, '#c49660', 9, 8);
+      b.beamM([-6, 0, 0], [-5, 0, 0], 3.6, '#2a1e14', 9, 8);
+    }),
+    axe: part(function (b) {
+      b.beamM([-5, 0, 0], [36, 0, 0], 2.6, '#8a5a34', 9, 8);
+      b.box(33, -4, 0, 7, 16, 2.6, '#a8261c', 9);
+      b.box(33, 9, 0, 6, 6, 2.2, '#a8261c', 9);
+      b.box(33, -11, 0, 10, 8, 1.6, '#c8ccd0', 9);
+    }),
+    revolver: part(function (b) {
+      b.boxM(M.mul(M.translate(-1.5, -9, 0), M.mul(M.rotZ(0.3), M.scale(3.2, 8, 2.6))), '#4a3020', 9);
+      b.box(4, -1, 0, 9, 5, 3, '#2a2c30', 9);
+      b.beamM([7, 2.3, 0], [7.01, 2.3, 0], 0.1, '#000', 9);
+      b.beamM([3, 1.8, 0], [7, 1.8, 0], 4.4, '#3a3c40', 9, 8);
+      b.beamM([7, 2.4, 0], [19, 2.4, 0], 1.9, '#2a2c30', 9, 8);
+      b.box(18, 3.6, 0, 1, 1.2, 0.6, '#2a2c30', 9);
+    }),
+    shotgun: part(function (b) {
+      b.boxM(M.mul(M.translate(-16, -4, 0), M.mul(M.rotZ(0.12), M.scale(16, 6, 3))), '#6a4228', 9);
+      b.box(2, -2, 0, 12, 5, 3.4, '#2a2c30', 9);
+      b.beamM([8, 1.4, 0.9], [40, 1.4, 0.9], 1.7, '#3a3c40', 9, 8);
+      b.beamM([8, 1.4, -0.9], [40, 1.4, -0.9], 1.7, '#3a3c40', 9, 8);
+      b.beamM([14, -1.2, 0], [26, -1.2, 0], 3.2, '#6a4228', 9, 8);
+    })
+  };
+  this.muzzle = part(function (b) { b.sphereM(M.trs(0, 0, 0, 0, 7, 4, 4), '#ffe2a0', 5, 8); b.sphereM(M.trs(4, 0, 0, 0, 5, 2.5, 2.5), '#fff6d8', 5, 6); });
+
+  /* ---------- Tools in the world ---------- */
+  this.firecracker = part(function (b) { b.beamM([-4, 0, 0], [4, 0, 0], 2.4, '#c8281e', 0, 8); b.beamM([4, 0, 0], [7, 1.5, 0], 0.5, '#d8d0b0', 0, 4); });
+  this.flare = part(function (b) { b.beamM([-7, 0, 0], [6, 0, 0], 2.8, '#b8201a', 0, 8); b.beamM([6, 0, 0], [9, 0, 0], 2.6, '#ffd0b0', 5, 8); });
+  this.flareGlow = part(function (b) { b.sphere(0, 0, 0, 4, '#ff6a4a', 5, 8); });
+  this.trap = part(function (b) {
+    b.cyl(0, 0, 0, 13, 1.2, '#4a4a4c', 0, 14);
+    b.cyl(0, 1.2, 0, 4, 1.4, '#6a6a6c', 0, 8);
+    for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2; b.cylM(M.trs(Math.cos(a) * 12, 1, Math.sin(a) * 12, 0, 1.2, 5, 1.2), '#8a8a8c', 0, 4, 0, false); }
+  });
+  this.alarm = part(function (b) {
+    b.box(0, 0, 0, 2.5, 34, 2.5, '#5a4430');
+    b.beamM([0, 32, 0], [0, 32, 26], 0.6, '#d8d0b0', 0);
+    [6, 13, 20].forEach(function (z, i) { b.beamM([0, 32, z], [0, 24 - i, z], 0.3, '#d8d0b0', 0); b.cyl(0, 17 - i, z, 2.6, 6, '#9aa0a6', 0, 8); });
+    b.box(0, 0, 26, 2.5, 34, 2.5, '#5a4430');
+  });
+  this.board = part(function (b) { b.box(0, 0, 0, 1, 1, 1, '#7a5a3a', 8); b.box(0.36, 0.42, 0.5, 0.04, 0.16, 0.1, '#b0b0b0', 8); b.box(-0.36, 0.42, 0.5, 0.04, 0.16, 0.1, '#b0b0b0', 8); });
 };

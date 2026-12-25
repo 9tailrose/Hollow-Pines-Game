@@ -100,14 +100,44 @@ HP.render3d = (function () {
     });
 
     /* the player (not in first person: you ARE the camera) */
-    if (!p.hidden && (cam.view !== 'first' || cam.hidden)) posePlayer(p, add, t);
+    if (!p.hidden && (cam.view !== 'first' || cam.hidden)) posePlayer(p, add, t, g);
+    defenseItems(g, add, t);
     /* the creature */
     var c = g.creature;
     if (c.active()) poseCreature(c, g, add, R.lit, t);
     return out;
   }
 
-  function posePlayer(p, add, t) {
+  /* Thrown things, flares, traps, can alarms and boards on doors */
+  function defenseItems(g, add, t) {
+    (g.thrown || []).forEach(function (o) {
+      var mesh = o.t === 'cans' ? MD.can : o.t === 'flares' ? MD.flare : MD.firecracker;
+      add(mesh, M.mul(M.trs(o.x, o.h + 3, o.y, t * 9), M.rotZ(o.landed ? 1.57 : t * 12)));
+      if (o.landed && o.t === 'firecrackers') add(MD.flareGlow, M.trs(o.x + 6, 4, o.y, 0, 0.3 + Math.random() * 0.3), null, true);
+    });
+    (g.flares || []).forEach(function (f) {
+      add(MD.flare, M.trs(f.x, 3, f.y, f.x));
+      add(MD.flareGlow, M.trs(f.x + Math.cos(-f.x) * 8, 4, f.y - Math.sin(-f.x) * 8, 0, 0.9 + Math.random() * 0.4), null, true);
+    });
+    (g.traps || []).forEach(function (tp) { add(MD.trap, M.trs(tp.x, 0.5, tp.y, tp.x)); });
+    (g.alarms || []).forEach(function (a) {
+      var shake = a.cd > 8 ? Math.sin(t * 40) * 0.08 : 0;
+      add(MD.alarm, M.trs(a.x, 0, a.y, a.x + shake));
+    });
+    var T = HP.WALL;
+    g.world.buildings.forEach(function (b) {
+      var d = b.door, n = d.boards || 0;
+      for (var i = 0; i < n; i++) {
+        var horiz = d.side === 'n' || d.side === 's', y = 16 + i * 17;
+        var ox = d.side === 'e' ? T / 2 + 3 : d.side === 'w' ? -T / 2 - 3 : 0, oz = d.side === 's' ? T / 2 + 3 : d.side === 'n' ? -T / 2 - 3 : 0;
+        var len = (horiz ? d.w : d.h) + 18;
+        var m = M.mul(M.trs(d.cx + ox, y, d.cy + oz, horiz ? 0 : Math.PI / 2), M.mul(M.rotZ(i % 2 ? 0.16 : -0.12), M.scale(len, 8, 3)));
+        add(MD.board, m);
+      }
+    });
+  }
+
+  function posePlayer(p, add, t, g) {
     var base = M.trs(p.x, 0, p.y, -p.angle);
     var step = p.moving ? Math.sin(p.walkCycle) : 0, run = p.running ? 1.5 : 1;
     var bob = p.moving ? Math.abs(Math.cos(p.walkCycle)) * 1.6 : Math.sin(t * 2) * 0.4;
@@ -118,7 +148,23 @@ HP.render3d = (function () {
     add(MD.p.torso, at(M.translate(0, 12 + bob, 0), M.rotZ(p.running ? -0.18 : 0)));
     var aa = p.light ? 1.25 : 0.25 - step * 0.5 * run;
     add(MD.p.arm, at(M.translate(0, 33 + bob, 10.5), M.rotZ(aa)));
-    add(MD.p.arm, at(M.translate(0, 33 + bob, -10.5), M.rotZ(step * 0.55 * run)));
+    /* the other hand holds the weapon */
+    var gear = g && g.gear, wid = gear && gear.cur, wd = wid && HP.items.weapons[wid];
+    var al = step * 0.55 * run, theta = 0;
+    if (wd) {
+      if (wd.type === 'gun') { al = 1.45 - (p.atkT > wd.rate - 0.12 ? 0.25 : 0); theta = al - Math.PI / 2 + 0.05; }
+      else {
+        var k = p.swingT / 0.32;
+        al = p.swingT > 0 ? -0.1 + 2.1 * k : 0.35 + step * 0.2;
+        theta = al + 0.85;
+      }
+    }
+    add(MD.p.arm, at(M.translate(0, 33 + bob, -10.5), M.rotZ(al)));
+    if (wd) {
+      var wh = at(M.translate(13 * Math.sin(al), 33 + bob - 13 * Math.cos(al), -10.5), M.rotZ(theta));
+      add(MD.w[wid], wh);
+      if (g.muzzle > 0 && wd.type === 'gun') add(MD.muzzle, M.mul(wh, M.translate(wid === 'shotgun' ? 44 : 23, 1.8, 0)), null, true);
+    }
     var hand = at(M.translate(13 * Math.sin(aa), 33 + bob - 13 * Math.cos(aa), 10.5), M.rotZ(aa - Math.PI / 2 + (p.light ? 0.25 : 0.3)));
     add(MD.p.torch, hand);
     if (p.light) add(MD.p.lens, hand, null, true);
@@ -137,10 +183,11 @@ HP.render3d = (function () {
     function at() { var m = base; for (var i = 0; i < arguments.length; i++) m = M.mul(m, arguments[i]); return m; }
     add(MD.c.leg, at(M.translate(0, 38, 5), M.rotZ(step * 0.45)));
     add(MD.c.leg, at(M.translate(0, 38, -5), M.rotZ(-step * 0.45)));
-    var lean = hunt ? -0.32 : -0.12;
+    var hurt = c.state === 'stunned' || c.state === 'trapped';
+    var lean = hurt ? 0.35 + Math.sin(t * 20) * 0.05 : c.state === 'flee' ? -0.5 : hunt ? -0.32 : -0.12;
     var body = at(M.translate(0, 66, 0), M.rotZ(lean + Math.sin(t * 1.3) * 0.03));
     add(MD.c.body, body);
-    var reach = hunt ? 1.0 : 0.1;
+    var reach = hurt ? 2.3 : hunt ? 1.0 : 0.1;
     add(MD.c.arm, M.mul(body, M.mul(M.translate(2, 22, 11), M.rotZ(reach + step * 0.4 + Math.sin(t * 2.1) * 0.05))));
     add(MD.c.arm, M.mul(body, M.mul(M.translate(2, 22, -11), M.rotZ(reach - step * 0.4 + Math.sin(t * 1.7) * 0.05))));
     var head = M.mul(body, M.mul(M.translate(6, 36, 0), M.mul(M.rotZ(hunt ? 0.25 : -0.15), M.rotY(Math.sin(t * 0.7) * 0.25))));
@@ -291,6 +338,21 @@ HP.render3d = (function () {
       gl.uniformMatrix4fv(P.u.uModel, false, hm);
       HP.gl.draw(MD.hand);
       if (p.light) HP.gl.draw(MD.handLens);
+      /* the weapon in the other hand */
+      var fid = g.gear && g.gear.cur;
+      if (fid) {
+        var fd = HP.items.weapons[fid], fm;
+        if (fd.type === 'gun') {
+          var kick = p.atkT > fd.rate - 0.1 ? 0.35 : 0;
+          fm = M.mul(M.translate(-1.25 + sw, -1.35 - sv + kick * 0.3, -3.4 + kick), M.mul(M.rotY(Math.PI / 2 + 0.12), M.mul(M.rotZ(kick * 0.6), M.scale(0.075, 0.075, 0.075))));
+        } else {
+          var sk = p.swingT / 0.32, sa = p.swingT > 0 ? -0.6 + 2.8 * sk : 1.15;
+          fm = M.mul(M.translate(-1.9 + sw + (p.swingT > 0 ? (1 - sk) * 1.6 : 0), -2.2 - sv, -4.2), M.mul(M.rotY(Math.PI / 2 - 0.25), M.mul(M.rotZ(sa), M.scale(0.075, 0.075, 0.075))));
+        }
+        gl.uniformMatrix4fv(P.u.uModel, false, fm);
+        HP.gl.draw(MD.w[fid]);
+        if (g.muzzle > 0 && fd.type === 'gun') { gl.uniformMatrix4fv(P.u.uModel, false, M.mul(fm, M.translate(fid === 'shotgun' ? 44 : 23, 1.8, 0))); HP.gl.draw(MD.muzzle); }
+      }
     }
   };
 
@@ -323,6 +385,10 @@ HP.render3d = (function () {
     function lamp(x, y, z, r, c) { if (pl.length >= 32) return; pl.push(x, y, z, r); pc.push(c[0], c[1], c[2]); }
     var nn = L.n;
     lamp(p.x, 70, p.y, 150, [0.12 * nn, 0.13 * nn, 0.19 * nn]);
+    /* gun flash, firecracker flash and burning flares */
+    if (g.muzzle > 0) lamp(p.x + Math.cos(p.angle) * 30, 40, p.y + Math.sin(p.angle) * 30, 520, [2.6, 2.0, 1.2]);
+    if (g.flash && g.flash.t > 0) { lamp(g.flash.x, 20, g.flash.y, 300, [2.2, 1.7, 1.0]); }
+    (g.flares || []).forEach(function (f) { var fk = 0.85 + Math.random() * 0.25; lamp(f.x, 22, f.y, f.r * 1.6, [1.9 * fk, 0.35 * fk, 0.22 * fk]); });
     /* when you hide, a little cold moonlight comes in at the door, so you can watch it */
     if (p.hidden && p.hideSpot && p.hideSpot.building) { var hd = p.hideSpot.building.door; lamp(hd.cx, 40, hd.cy, 260, [0.35 * nn + 0.1, 0.4 * nn + 0.1, 0.6 * nn + 0.12]); }
     if (g.radioOn && W3.radioPos) { var rb = 0.5 + 0.5 * Math.sin(t * 6); lamp(W3.radioPos[0], W3.radioPos[1] + 10, W3.radioPos[2] + 10, 110, [1.2 * rb, 0.15 * rb, 0.1 * rb]); }

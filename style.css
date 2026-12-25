@@ -271,3 +271,32 @@ kbd {
 .opt small { font-size: 12px; opacity: 0.75; letter-spacing: 1px; text-transform: uppercase; }
 .opt b { font: bold 16px var(--sign-font); }
 .opt:hover, .opt:focus-visible { border-color: #ffd88a; outline: none; background: rgba(40,28,18,0.7); }
+
+/* ---------- Weapon box, crosshair ---------- */
+#weapon { position: absolute; left: calc(12px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); min-width: 170px; padding: 7px 12px 8px; border-radius: 8px; pointer-events: auto; cursor: pointer; transform: rotate(-0.6deg); }
+#weapon .w-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+#weapon b { font: bold 15px var(--sign-font); color: #f2e6c8; }
+#weapon span { font: bold 15px var(--sign-font); color: #ffd88a; }
+#weapon i { display: block; height: 6px; margin-top: 5px; border-radius: 3px; background: rgba(0,0,0,0.45); overflow: hidden; }
+#weapon i s { display: block; height: 100%; width: 100%; background: #9ccf72; text-decoration: none; }
+#weapon i.hidden { display: none; }
+#weapon small { display: block; margin-top: 4px; font-size: 13px; color: #e8dcc0; opacity: 0.85; }
+#cross { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2px solid rgba(255,240,210,0.7); box-shadow: 0 0 4px #000; }
+#cross::after { content: ""; position: absolute; left: 6px; top: 6px; width: 2px; height: 2px; background: #fff; border-radius: 50%; }
+#tbtns .big { font-size: 22px; line-height: 24px; }
+#tbtns .t-attack { background: radial-gradient(circle at 40% 35%, #a5432e, #6a2414); }
+@media (pointer: coarse) { #weapon { left: auto; bottom: auto; right: calc(12px + env(safe-area-inset-right)); top: calc(270px + env(safe-area-inset-top)); min-width: 140px; } }
+
+/* ---------- Craft and workbench sheet ---------- */
+.note-wrap.wide { max-width: min(680px, 94vw); }
+.parts { font-size: 15px; margin: 4px 0 10px; }
+.craft-list { display: grid; gap: 8px; max-height: 56vh; overflow-y: auto; padding-right: 4px; }
+.craft-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 8px 10px; border-bottom: 1px dashed rgba(60,40,20,0.35); }
+.craft-row b { font: bold 16px var(--sign-font); }
+.craft-row p { margin: 0; font-size: 14px; grid-column: 1; }
+.craft-row .cost { font-size: 13px; grid-column: 1; }
+.craft-row .cost .no { color: #a8281c; font-weight: bold; }
+.craft-row button { grid-row: 1 / span 3; grid-column: 2; min-width: 96px; min-height: 44px; border: none; border-radius: 6px; cursor: pointer;
+  font: bold 15px var(--sign-font); color: #f4e8cc; background: linear-gradient(#7a5434, #5a3a22); box-shadow: inset 0 0 0 2px rgba(0,0,0,0.3); }
+.craft-row button:disabled { opacity: 0.4; cursor: default; }
+.craft-row.done { opacity: 0.6; }

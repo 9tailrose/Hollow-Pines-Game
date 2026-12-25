@@ -41,7 +41,14 @@
   <div id="pack" aria-label="Backpack">
     <button class="slot" data-slot="0"></button><button class="slot" data-slot="1"></button>
     <button class="slot" data-slot="2"></button><button class="slot" data-slot="3"></button>
+    <button class="slot hidden" data-slot="4"></button>
   </div>
+  <div id="weapon" class="wood" title="X or mouse wheel: change weapon. Z: change tool.">
+    <div class="w-top"><b id="wName">No weapon</b><span id="wAmmo"></span></div>
+    <i id="wDur"><s></s></i>
+    <small id="wTool"></small>
+  </div>
+  <div id="cross" class="hidden"></div>
   <div id="keys" class="strip hidden"></div>
   <div id="toast" class="strip"></div>
   <div id="prompt" class="wood"></div>
@@ -56,6 +63,10 @@
     <button data-act="hide"><svg class="ico"><use href="#i-hide"/></svg>Hide</button>
     <button data-act="eat"><svg class="ico"><use href="#i-food"/></svg>Eat</button>
     <button data-act="journal"><svg class="ico"><use href="#i-journal"/></svg>Journal</button>
+    <button data-act="craft"><svg class="ico"><use href="#i-use"/></svg>Craft</button>
+    <button data-act="tool" class="t-tool"><span class="big">&#10148;</span>Throw</button>
+    <button data-act="reload"><span class="big">&#8635;</span>Reload</button>
+    <button data-act="attack" class="t-attack"><span class="big">&#9889;</span>Attack</button>
   </div>
   <button id="tpause" data-act="pause" aria-label="Pause">II</button>
 </div>
@@ -117,6 +128,13 @@
           <li>Go to <b>Cabin 3</b>. <b>Lock the door</b>. <b>Hide under the bed</b>.</li>
           <li>Time passes faster while you hide.</li>
         </ul>
+        <h3>Defend yourself</h3>
+        <ul>
+          <li>Find weapons, bullets and parts in the camp. Bullets are rare.</li>
+          <li>You <b>cannot kill</b> it. A hit only <b>scares it away</b>.</li>
+          <li>It <b>comes back</b> to the place where you scared it. Then <b>hide somewhere new</b>.</li>
+          <li>Guns are <b>very loud</b>. A bat or an axe pushes it off you one time.</li>
+        </ul>
       </div>
       <div>
         <h3>Computer</h3>
@@ -130,13 +148,19 @@
           <tr><td><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></td><td>Use one backpack slot</td></tr>
           <tr><td><kbd>J</kbd></td><td>Journal</td></tr>
           <tr><td><kbd>V</kbd></td><td>Change the view (4 views)</td></tr>
+          <tr><td>Click / <kbd>K</kbd></td><td>Attack (swing or shoot)</td></tr>
+          <tr><td><kbd>R</kbd></td><td>Reload</td></tr>
+          <tr><td><kbd>X</kbd> / wheel</td><td>Change weapon</td></tr>
+          <tr><td><kbd>G</kbd> / <kbd>Z</kbd></td><td>Throw or place a tool / change tool</td></tr>
+          <tr><td><kbd>C</kbd></td><td>Craft (make things from parts)</td></tr>
           <tr><td>Mouse</td><td>Look (Shoulder and First person views). Click first.</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Pause</td></tr>
         </table>
         <h3>Phone</h3>
         <table>
           <tr><td>Left stick</td><td>Walk. Push to the edge to run.</td></tr>
-          <tr><td>Buttons</td><td>Light, Use, Hide, Eat, Journal</td></tr>
+          <tr><td>Buttons</td><td>Light, Use, Hide, Eat, Journal, Craft, Throw, Reload, Attack</td></tr>
+          <tr><td>Weapon box</td><td>Tap: change weapon. Tap the tool line: change tool.</td></tr>
           <tr><td>Drag the screen</td><td>Look (Shoulder and First person views)</td></tr>
         </table>
         <p class="note-line">Circles around you show your noise. Red circles are loud.</p>
@@ -169,6 +193,17 @@
       <div id="noteBody"></div>
     </div>
     <button class="sign" data-cmd="closeNote">Close (E)</button>
+  </div>
+</section>
+
+<section id="scrCraft" class="screen">
+  <div class="note-wrap wide">
+    <div class="paper sheet taped">
+      <h2 id="craftTitle">Craft</h2>
+      <p id="craftParts" class="parts"></p>
+      <div id="craftList" class="craft-list"></div>
+    </div>
+    <button class="sign" data-cmd="closeCraft">Close (C)</button>
   </div>
 </section>
 
@@ -232,6 +267,7 @@
 <script src="js/core/input.js"></script>
 <script src="js/core/audio.js"></script>
 <script src="js/core/save.js"></script>
+<script src="js/core/items.js"></script>
 <script src="js/core/textures.js"></script>
 <script src="js/core/settings.js"></script>
 <!-- Nights: add night2.js, night3.js ... after night1.js -->
@@ -249,6 +285,7 @@
 <script src="js/gl/render3d.js"></script>
 <script src="js/entities/player.js"></script>
 <script src="js/entities/creature.js"></script>
+<script src="js/entities/combat.js"></script>
 <script src="js/scenes/screens.js"></script>
 <script src="js/scenes/game.js"></script>
 <script src="js/scenes/intro.js"></script>

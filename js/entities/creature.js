@@ -14,7 +14,12 @@ HP.Creature = function (game, cfg) {
   this.cooldowns = {};     // building id -> seconds
   this.lastHeard = null;
   this.sway = 0;
+  this.fear = 0;           // hits add fear. At 100 it runs away (it never dies)
+  this.burned = {};        // building id -> true: you scared it there, so it searches everything there
+  this.memory = null;      // where it was scared: it comes back here
 };
+/* States where it cannot catch you and does not listen */
+HP.Creature.CALM = { stunned: 1, flee: 1, lurk: 1, trapped: 1, avoid: 1 };
 
 HP.Creature.prototype = {
   active: function () { return this.state !== 'dormant'; },
@@ -31,6 +36,7 @@ HP.Creature.prototype = {
   /* A noise happened. Can it hear it? */
   hear: function (x, y, radius, loud, kind) {
     if (!this.active() || this.state === 'search' || this.state === 'bang' || this.state === 'leave' || this.state === 'caught') return;
+    if (HP.Creature.CALM[this.state]) return;
     var d = HP.util.dist(this.x, this.y, x, y);
     if (d > radius) return;
     this.lastHeard = { x: x, y: y, kind: kind };
@@ -57,9 +63,10 @@ HP.Creature.prototype = {
 
   /* Go to a cabin, get in, and look in the hiding places. */
   startSearch: function (b) {
-    if (this.cooldowns[b.id] > 0 && !this.g.playerNoisyIn(b)) { return; }
+    var burned = !!this.burned[b.id];
+    if (!burned && this.cooldowns[b.id] > 0 && !this.g.playerNoisyIn(b)) { return; }
     this.state = 'search';
-    this.search = { b: b, step: 'toDoor', thorough: false, checked: [] };
+    this.search = { b: b, step: 'toDoor', thorough: false, checked: [], burned: burned };
     this.goTo(b.door.outside.x, b.door.outside.y);
   },
 
@@ -72,11 +79,53 @@ HP.Creature.prototype = {
     this.goTo(p[0], p[1]);
   },
 
+  /* ---- Defense reactions ---- */
+  stun: function (t) {
+    if (this.state === 'flee' || this.state === 'lurk' || this.state === 'caught') return;
+    if (this.state !== 'stunned') this.preStun = this.state;
+    this.state = 'stunned'; this.waitT = Math.max(this.waitT || 0, t); this.path = [];
+  },
+  /* Scared away: run far from you, wait, then come back to the place where it was scared. */
+  flee: function (px, py) {
+    var g = this.g, w = g.world, U = HP.util;
+    var b = w.buildingAt(px, py);
+    if (!b || !b.safe) {
+      b = null;
+      w.buildings.forEach(function (q) { if (q.safe && U.dist(px, py, q.door.cx, q.door.cy) < 260) b = q; });
+    }
+    if (b) this.burned[b.id] = true;
+    this.memory = { x: px, y: py, b: b };
+    var pts = g.night.map.patrol, best = pts[0], bd = -1;
+    pts.forEach(function (q) { var d = U.dist(q[0], q[1], px, py); if (d > bd) { bd = d; best = q; } });
+    this.goTo(best[0], best[1]);
+    this.state = 'flee'; this.search = null; this.fear = 0;
+    this.returnT = 30 + Math.random() * 15;
+  },
+  trap: function (t) { this.state = 'trapped'; this.waitT = t; this.path = []; this.search = null; },
+  /* Walk away from a burning flare */
+  avoid: function (fx, fy, r) {
+    var a = Math.atan2(this.y - fy, this.x - fx);
+    this.state = 'avoid'; this.search = null;
+    this.goTo(fx + Math.cos(a) * r * 1.8, fy + Math.sin(a) * r * 1.8);
+  },
+  comeBack: function () {
+    var m = this.memory, g = this.g;
+    this.memory = null;
+    if (m && m.b) { this.cooldowns[m.b.id] = 0; this.state = 'wander'; this.startSearch(m.b); if (this.state === 'search') return; }
+    if (m) this.investigate(m.x, m.y); else { this.state = 'wander'; this.path = []; }
+    g.toast('You hear it coming back...', 3);
+  },
+
   followPath: function (dt, speed) {
     if (!this.path.length) return true;
     var t = this.path[0];
     var dx = t.x - this.x, dy = t.y - this.y, d = Math.sqrt(dx * dx + dy * dy);
     var step = speed * dt;
+    /* It will not step into the light of a burning flare */
+    if (this.g.flares && this.g.flares.length && this.state !== 'flee' && this.state !== 'avoid' && d > 0) {
+      var fx = this.x + dx / d * Math.min(step + 10, d), fy = this.y + dy / d * Math.min(step + 10, d);
+      if (HP.combat.inFlare(this.g, fx, fy) && !HP.combat.inFlare(this.g, this.x, this.y)) { this.speed = 0; return false; }
+    }
     /* Locked door in the way? */
     var w = this.g.world;
     for (var i = 0; i < w.buildings.length; i++) {
@@ -98,7 +147,7 @@ HP.Creature.prototype = {
   startBang: function (door) {
     if (this.state === 'bang') return;
     this.prevState = this.state;
-    this.state = 'bang'; this.bangDoor = door; this.waitT = this.cfg.bangTime; this.bangT = 0;
+    this.state = 'bang'; this.bangDoor = door; this.waitT = this.cfg.bangTime + (door.boards || 0) * 6; this.bangT = 0;
     if (this.search) this.search.thorough = false;
     this.g.toast('Something is at the door...', 3);
   },
@@ -108,6 +157,16 @@ HP.Creature.prototype = {
     var g = this.g, p = g.player, U = HP.util, cfg = this.cfg;
     for (var k in this.cooldowns) this.cooldowns[k] -= dt;
     this.sway += dt;
+    this.fear = Math.max(0, this.fear - dt * 6);
+    if (this.returnT > 0 && (this.state === 'flee' || this.state === 'lurk')) {
+      this.returnT -= dt;
+      if (this.returnT <= 0) this.comeBack();
+    }
+    /* standing in a flare's light? walk out of it */
+    if (g.flares && g.flares.length && !HP.Creature.CALM[this.state] && this.state !== 'bang') {
+      var fl = HP.combat.inFlare(g, this.x, this.y);
+      if (fl) this.avoid(fl.x, fl.y, fl.r);
+    }
 
     /* Sound: footsteps and breathing, louder when close */
     var d = U.dist(this.x, this.y, p.x, p.y);
@@ -121,7 +180,7 @@ HP.Creature.prototype = {
     if (this.breathT <= 0) { this.breathT = 3 + Math.random() * 3; HP.audio.creatureBreath(vol * vol, pan); }
 
     /* It sees the flashlight if you point it at it from close. */
-    if (p.light && !p.hidden && this.state !== 'search' && this.state !== 'bang' && d < 300) {
+    if (p.light && !p.hidden && this.state !== 'search' && this.state !== 'bang' && !HP.Creature.CALM[this.state] && d < 300) {
       var toC = Math.atan2(this.y - p.y, this.x - p.x);
       if (Math.abs(U.angleDiff(p.angle, toC)) < 0.45 && HP.path.lineFree(g.world.grid, p.x, p.y, this.x, this.y)) this.startChase('light');
     }
@@ -154,6 +213,36 @@ HP.Creature.prototype = {
         if (this.followPath(dt, cfg.walkSpeed)) { this.state = 'wander'; this.waitT = 2; }
         break;
 
+      case 'stunned':
+        this.waitT -= dt;
+        this.angle += Math.sin(this.sway * 9) * dt * 2;
+        if (this.waitT <= 0) {
+          if (d < 450 && !p.hidden) { this.state = 'chase'; this.repathT = 0; this.loseT = 0; this.cause = this.cause || 'outside'; }
+          else if (this.preStun === 'search' && this.search) { var sb = this.search.b; this.state = 'wander'; this.cooldowns[sb.id] = 0; this.startSearch(sb); }
+          else { this.state = 'wander'; this.path = []; }
+        }
+        break;
+
+      case 'flee':
+        if (this.followPath(dt, cfg.chaseSpeed * 1.15)) this.state = 'lurk';
+        break;
+
+      case 'lurk':
+        break;   // it hides in the trees until returnT runs out
+
+      case 'trapped':
+        this.waitT -= dt;
+        this.angle += Math.sin(this.sway * 14) * dt * 3;
+        if (this.waitT <= 0) {
+          if (d < 400 && !p.hidden) { this.state = 'chase'; this.repathT = 0; this.loseT = 0; }
+          else { this.state = 'wander'; this.path = []; }
+        }
+        break;
+
+      case 'avoid':
+        if (this.followPath(dt, cfg.searchSpeed)) { this.state = 'wander'; this.path = []; this.waitT = 1; }
+        break;
+
       case 'chase':
         this.repathT -= dt;
         if (this.repathT <= 0) { this.repathT = 0.4; this.goTo(p.x, p.y); }
@@ -174,6 +263,7 @@ HP.Creature.prototype = {
         if (this.waitT <= 0) {
           this.bangDoor.locked = false;
           this.bangDoor.forced = true;   // the player DID lock it: later searches check only the closet
+          this.bangDoor.boards = 0;
           HP.audio.doorOpen(1, pan);
           g.toast('The door bursts open!', 3);
           this.state = this.prevState === 'search' ? 'search' : 'chase';
@@ -188,7 +278,8 @@ HP.Creature.prototype = {
     }
 
     /* Caught? */
-    if (this.state !== 'caught' && !p.hidden && d < this.r + p.r) {
+    if (this.state !== 'caught' && !HP.Creature.CALM[this.state] && !p.hidden && d < this.r + p.r) {
+      if (HP.combat.grab(g)) return;   // a bat or axe pushes it away one time
       var inB = g.world.buildingAt(p.x, p.y);
       g.lose(inB ? 'inside' : (this.cause === 'light' ? 'light' : 'outside'));
     }
@@ -200,7 +291,7 @@ HP.Creature.prototype = {
       if (this.followPath(dt, cfg.searchSpeed)) {
         /* Did the player leave the door unlocked? Then it searches everything.
          * A door it broke open (forced) counts as locked. */
-        s.thorough = !b.door.locked && !b.door.forced;
+        s.thorough = s.burned || (!b.door.locked && !b.door.forced);
         s.step = 'enter';
         this.goTo(b.door.inside.x, b.door.inside.y);
       }
@@ -209,7 +300,7 @@ HP.Creature.prototype = {
     if (this.state !== 'search') return;
     if (s.step === 'enter') {
       if (this.followPath(dt, cfg.searchSpeed)) {
-        s.queue = s.thorough ? ['closet', 'bed'] : ['closet'];
+        s.queue = (s.thorough || s.burned) ? ['closet', 'bed'] : ['closet'];
         this.nextCheck();
       }
       return;
@@ -234,7 +325,7 @@ HP.Creature.prototype = {
       }
       this.waitT -= dt;
       if (this.waitT <= 0) {
-        if (p.hidden === s.current) { g.lose(s.current); return; }
+        if (p.hidden === s.current && p.hideSpot && p.hideSpot.building === b) { g.lose(s.burned && s.current === 'bed' ? 'burned' : s.current); return; }
         this.nextCheck();
       }
       return;

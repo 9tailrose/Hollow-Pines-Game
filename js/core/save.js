@@ -5,7 +5,7 @@ HP.save = (function () {
   var KEY = 'hollowPines.save.v1';
 
   function fresh() {
-    return { version: 1, currentNight: 1, completedNights: [], notesFound: [], introSeen: false, looted: [] };
+    return { version: 1, currentNight: 1, completedNights: [], notesFound: [], introSeen: false, looted: [], gear: null };
   }
 
   var data = fresh();
@@ -41,6 +41,8 @@ HP.save = (function () {
       ids.forEach(function (id) { if (data.looted.indexOf(id) === -1) data.looted.push(id); });
       write();
     },
+    /* Weapons, ammo, parts and upgrades: saved when you survive a night */
+    setGear: function (gear) { data.gear = gear; write(); },
     completeNight: function (n) {
       if (data.completedNights.indexOf(n) === -1) data.completedNights.push(n);
       var next = n + 1;
