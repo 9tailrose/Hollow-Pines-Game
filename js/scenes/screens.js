@@ -6,6 +6,14 @@ HP.ui = (function () {
   function $(id) { return document.getElementById(id); }
   UI.$ = $;
 
+  /* Show the current view and graphics choice on the option tags. */
+  UI.refreshSettings = function () {
+    var v = HP.settings.viewName(), q = HP.settings.get('quality') === 'high' ? 'High' : 'Low (faster)';
+    if (!HP.gl.ok) { v = 'Classic 2D (no 3D here)'; q = '-'; }
+    Array.prototype.forEach.call(document.querySelectorAll('.optView'), function (e) { e.textContent = v; });
+    Array.prototype.forEach.call(document.querySelectorAll('.optQuality'), function (e) { e.textContent = q; });
+  };
+
   UI.init = function (onCommand) {
     UI.onCommand = onCommand;
     document.addEventListener('click', function (e) {

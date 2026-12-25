@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="game3d"></canvas>
 <canvas id="game"></canvas>
 
 <!-- Small icons drawn with SVG code (no image files) -->
@@ -72,6 +73,10 @@
       <button class="sign" data-cmd="howto">How to play</button>
       <button class="sign" data-cmd="journal">Journal</button>
     </div>
+    <div class="opts">
+      <button class="opt" data-cmd="view"><small>View</small><b class="optView">High &amp; behind</b></button>
+      <button class="opt" data-cmd="quality"><small>Graphics</small><b class="optQuality">High</b></button>
+    </div>
     <p id="titleInfo" class="hint"></p>
     <p class="hint">Use headphones for the best sound.</p>
   </div>
@@ -124,12 +129,15 @@
           <tr><td><kbd>Q</kbd></td><td>Eat or drink from your backpack</td></tr>
           <tr><td><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></td><td>Use one backpack slot</td></tr>
           <tr><td><kbd>J</kbd></td><td>Journal</td></tr>
+          <tr><td><kbd>V</kbd></td><td>Change the view (4 views)</td></tr>
+          <tr><td>Mouse</td><td>Look (Shoulder and First person views). Click first.</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Pause</td></tr>
         </table>
         <h3>Phone</h3>
         <table>
           <tr><td>Left stick</td><td>Walk. Push to the edge to run.</td></tr>
           <tr><td>Buttons</td><td>Light, Use, Hide, Eat, Journal</td></tr>
+          <tr><td>Drag the screen</td><td>Look (Shoulder and First person views)</td></tr>
         </table>
         <p class="note-line">Circles around you show your noise. Red circles are loud.</p>
       </div>
@@ -186,6 +194,10 @@
     <button class="sign" data-cmd="howto">How to play</button>
     <button class="sign" data-cmd="journal">Journal</button>
     <button class="sign" data-cmd="quit">Quit to title</button>
+    <div class="opts">
+      <button class="opt" data-cmd="view"><small>View (V)</small><b class="optView">High &amp; behind</b></button>
+      <button class="opt" data-cmd="quality"><small>Graphics</small><b class="optQuality">High</b></button>
+    </div>
   </div>
 </section>
 
@@ -221,12 +233,20 @@
 <script src="js/core/audio.js"></script>
 <script src="js/core/save.js"></script>
 <script src="js/core/textures.js"></script>
+<script src="js/core/settings.js"></script>
 <!-- Nights: add night2.js, night3.js ... after night1.js -->
 <script src="js/nights/index.js"></script>
 <script src="js/nights/night1.js"></script>
 <!-- World, characters, scenes -->
 <script src="js/world/map.js"></script>
 <script src="js/world/render.js"></script>
+<script src="js/gl/math.js"></script>
+<script src="js/gl/glcore.js"></script>
+<script src="js/gl/mesh.js"></script>
+<script src="js/gl/models.js"></script>
+<script src="js/gl/world3d.js"></script>
+<script src="js/gl/camera3d.js"></script>
+<script src="js/gl/render3d.js"></script>
 <script src="js/entities/player.js"></script>
 <script src="js/entities/creature.js"></script>
 <script src="js/scenes/screens.js"></script>

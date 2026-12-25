@@ -12,6 +12,7 @@
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: #e9e1cf;
   font-family: var(--ui-font); user-select: none; -webkit-user-select: none; touch-action: none; }
 canvas { display: block; position: fixed; inset: 0; }
+#game3d { display: none; background: #05070c; }
 .hidden { display: none !important; }
 
 /* ---------- Materials ---------- */
@@ -259,3 +260,14 @@ kbd {
 #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 9; }
 
 @media (prefers-reduced-motion: reduce) { .arch { animation: none; } .sign, .jitem { transition: none; } }
+
+/* ---------- View and graphics options (small painted tags) ---------- */
+.opts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.opt {
+  display: flex; flex-direction: column; align-items: center; min-width: 150px; min-height: 48px; padding: 6px 14px;
+  border: 2px dashed rgba(232,220,192,0.45); border-radius: 8px; background: rgba(20,14,10,0.55); color: #e8dcc0;
+  font: 14px var(--hand-font, cursive); cursor: pointer;
+}
+.opt small { font-size: 12px; opacity: 0.75; letter-spacing: 1px; text-transform: uppercase; }
+.opt b { font: bold 16px var(--sign-font); }
+.opt:hover, .opt:focus-visible { border-color: #ffd88a; outline: none; background: rgba(40,28,18,0.7); }

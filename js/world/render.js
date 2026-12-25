@@ -800,6 +800,7 @@ HP.render = (function () {
     });
   }
 
+  R.drawHideView = function (ctx, g, W, H) { drawHideView(ctx, g, W, H); };
   function drawHideView(ctx, g, W, H) {
     var p = g.player;
     var a = g.hideFade || 0;

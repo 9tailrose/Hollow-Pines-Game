@@ -68,6 +68,14 @@ HP.Player.prototype = {
 
     /* Movement */
     var ax = inp.axis();
+    /* Over the shoulder / First person: W walks where the camera looks */
+    var lk = g.look && HP.settings.looks();
+    if (lk) {
+      var yaw = g.look.yaw, fx = Math.cos(yaw), fy = Math.sin(yaw);
+      var mx = -fy * ax.x + fx * -ax.y, my = fx * ax.x + fy * -ax.y;
+      ax = { x: mx, y: my, mag: ax.mag, stick: ax.stick };
+      this.angle = yaw;
+    }
     this.moving = ax.mag > 0;
     var am = Math.hypot(ax.x, ax.y) || 1;
     this.mvx = this.moving ? ax.x / am : 0; this.mvy = this.moving ? ax.y / am : 0;
@@ -82,8 +90,10 @@ HP.Player.prototype = {
       var nx = this.x + ax.x * speed * dt, ny = this.y + ax.y * speed * dt;
       if (!w.isBlocked(nx, this.y, this.r)) this.x = nx;
       if (!w.isBlocked(this.x, ny, this.r)) this.y = ny;
-      var target = Math.atan2(ax.y, ax.x);
-      this.angle += U.angleDiff(this.angle, target) * Math.min(1, dt * 10);
+      if (!lk) {
+        var target = Math.atan2(ax.y, ax.x);
+        this.angle += U.angleDiff(this.angle, target) * Math.min(1, dt * 10);
+      }
       this.walkCycle += dt * speed * 0.08;
       this.stepT -= dt;
       if (this.stepT <= 0) {

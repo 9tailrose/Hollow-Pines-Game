@@ -35,6 +35,8 @@ HP.game = (function () {
     G.fog = [];
     for (var i = 0; i < 40; i++) G.fog.push({ x: rnd() * n.map.width, y: rnd() * n.map.height, r: 160 + rnd() * 260, v: 6 + rnd() * 10 });
     G.updateCamera(0, true);
+    HP.cam3d.init(G);
+    if (HP.gl.ok) HP.render3d.setup(G.world);
     HP.audio.startWind(0.18);
     HP.ui.showHUD(true);
     HP.ui.showScreen(null);
@@ -43,6 +45,8 @@ HP.game = (function () {
 
   G.stop = function () {
     HP.audio.stopAll();
+    G.show3d(false);
+    if (document.exitPointerLock && document.pointerLockElement) document.exitPointerLock();
     HP.ui.showHUD(false);
     HP.ui.prompt('');
   };
@@ -348,7 +352,9 @@ HP.game = (function () {
   G.update = function (dt) {
     if (G.paused) return;
     var inp = HP.input, p = G.player, c = G.creature;
-    G.realTime += dt;
+    G.realTime += dt; G.dt = dt;
+    if (inp.consume('view')) G.cycleView();
+    HP.cam3d.update(dt, G);
 
     if (G.state === 'play') {
       if (HP.debug && inp.consume('debugTime')) G.time += 20;
@@ -444,8 +450,52 @@ HP.game = (function () {
     }
   };
 
+  /* Change the point of view (V key, or the View sign in the menus). */
+  G.cycleView = function () {
+    var v = HP.settings.nextView();
+    if (v !== 'shoulder' && v !== 'first' && document.pointerLockElement) { G.viewSwitching = true; document.exitPointerLock(); }
+    if (G.player) G.toast('View: ' + HP.settings.viewName() + (HP.settings.looks() ? (HP.input.isTouchDevice() ? '. Drag to look.' : '. Click to look with the mouse.') : ''), 2.5);
+    if (HP.ui.refreshSettings) HP.ui.refreshSettings();
+  };
+
+  G.show3d = function (on) {
+    var c = document.getElementById('game3d');
+    if (c && c.style.display !== (on ? 'block' : 'none')) c.style.display = on ? 'block' : 'none';
+  };
+
   G.draw = function (ctx, W, H, dpr) {
-    HP.render.draw(ctx, G, W, H, dpr);
+    var three = HP.settings.view() !== 'classic';
+    G.show3d(three);
+    if (!three) { HP.render.draw(ctx, G, W, H, dpr); return; }
+    var c3 = document.getElementById('game3d');
+    HP.render3d.draw(G, c3.width, c3.height);
+    /* the 2D canvas on top only shows the hiding views and a soft dark frame */
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var shx = 0;
+    if (G.shake) { shx = (Math.random() - 0.5) * G.shake; c3.style.transform = 'translate(' + shx + 'px,' + (Math.random() - 0.5) * G.shake + 'px)'; }
+    else if (c3.style.transform) c3.style.transform = '';
+    var n = G.nightAmount();
+    var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,8,' + (0.25 + n * 0.45) + ')');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    G.drawHide3d(ctx, W, H);
+  };
+
+  /* Hiding views on top of the 3D picture: the dark bed frame, or the closet slats. */
+  G.drawHide3d = function (ctx, W, H) {
+    var p = G.player, a = G.hideFade || 0;
+    if (a <= 0.01) return;
+    if (p.hidden === 'bed' || (!p.hidden && G.lastHide === 'bed')) {
+      ctx.save(); ctx.globalAlpha = a;
+      var top = ctx.createLinearGradient(0, 0, 0, H * 0.4);
+      top.addColorStop(0, '#020204'); top.addColorStop(0.7, '#050407'); top.addColorStop(1, 'rgba(5,4,7,0)');
+      ctx.fillStyle = top; ctx.fillRect(0, 0, W, H * 0.4);
+      var bot = ctx.createLinearGradient(0, H * 0.75, 0, H);
+      bot.addColorStop(0, 'rgba(2,2,4,0)'); bot.addColorStop(1, 'rgba(2,2,4,0.9)');
+      ctx.fillStyle = bot; ctx.fillRect(0, H * 0.75, W, H * 0.25);
+      ctx.restore();
+    } else HP.render.drawHideView(ctx, G, W, H);
   };
 
   /* Set by main.js */

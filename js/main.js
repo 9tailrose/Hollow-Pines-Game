@@ -13,11 +13,22 @@ HP.main = (function () {
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     HP.render.resize(canvas.width, canvas.height);
+    M.resize3d();
     var cam = HP.game.cam;
     cam.base = HP.util.clamp(Math.min(W, H) / 540, 0.8, 2.4);
     cam.vw = W; cam.vh = H;
     if (!cam.ready) cam.scale = cam.base;
   }
+
+  /* The 3D canvas can use fewer pixels than the screen (Graphics: Low) to run faster. */
+  M.resize3d = function () {
+    var c3 = document.getElementById('game3d');
+    if (!c3 || !HP.gl.ok) return;
+    var k = HP.settings.get('quality') === 'high' ? Math.min(dpr, 1.5) : Math.min(dpr, 1) * 0.8;
+    var rq = HP.debug && /[?&]res=([\d.]+)/.exec(location.search); if (rq) k = +rq[1];
+    c3.width = Math.round(W * k); c3.height = Math.round(H * k);
+    c3.style.width = W + 'px'; c3.style.height = H + 'px';
+  };
 
   function refreshTitle() {
     HP.ui.$('btnContinue').classList.toggle('hidden', !HP.save.hasProgress());
@@ -99,6 +110,11 @@ HP.main = (function () {
         break;
       case 'closeNote': HP.ui.showScreen(null); break;
       case 'closeKeypad': HP.ui.showScreen(null); break;
+      case 'view': HP.game.cycleView(); break;
+      case 'quality':
+        HP.settings.set('quality', HP.settings.get('quality') === 'high' ? 'low' : 'high');
+        M.resize3d(); HP.ui.refreshSettings();
+        break;
       case 'pause': if (M.mode === 'game' && HP.game.state === 'play') HP.ui.showScreen('scrPause'); break;
       case 'resume': HP.ui.showScreen(null); break;
       case 'quit': case 'title': M.toTitle(); break;
@@ -156,6 +172,14 @@ HP.main = (function () {
     HP.textures.init(ctx);
     HP.save.load();
     HP.input.setupTouch();
+    HP.gl.init(document.getElementById('game3d'));
+    HP.input.setupLook(canvas);
+    /* Esc frees the mouse in the look views: then we pause the game */
+    document.addEventListener('pointerlockchange', function () {
+      if (document.pointerLockElement) return;
+      if (HP.game.viewSwitching) { HP.game.viewSwitching = false; return; }
+      if (M.mode === 'game' && HP.game.state === 'play' && !HP.ui.modal && HP.settings.looks()) command('pause');
+    });
     HP.ui.init(command);
     HP.game.onLose = function (cause) {
       HP.ui.$('loseHint').textContent = 'Hint: ' + (HP.game.night.hints[cause] || HP.game.night.hints.outside);
@@ -176,6 +200,7 @@ HP.main = (function () {
     };
     window.addEventListener('resize', resize);
     resize();
+    HP.ui.refreshSettings();
     M.toTitle();
     requestAnimationFrame(loop);
   };

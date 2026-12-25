@@ -30,6 +30,23 @@ Then open `http://localhost:8000` in your browser.
 - **Night (21:00 - 06:00):** the creature walks the camp. It cannot see in the dark. It hears you.
   Walk slowly. Go to Cabin 3, lock the door, and hide under the bed.
 
+### Points of view (the 3D views)
+
+The game is real 3D, drawn with WebGL (the 3D drawing system that is built into the browser).
+Press **V**, or use the **View** tag on the title or pause screen, to change the view:
+
+| View | What you see | How you aim |
+| --- | --- | --- |
+| High & behind | From above, like a drone that follows you | You face where you walk |
+| Over the shoulder | From behind your right shoulder | Mouse (click first), arrow keys, or drag on a phone |
+| First person | Through your own eyes | Mouse (click first), arrow keys, or drag on a phone |
+| Classic 2D | The old flat drawing | You face where you walk |
+
+In Over the shoulder and First person, **W** walks where you look, **A** and **D** step to the side,
+and the flashlight points where you look. Press **Esc** to free the mouse (the game pauses).
+**Graphics: Low** turns off the moon shadows and uses fewer pixels, for slow phones.
+If your browser has no WebGL 2, the game uses Classic 2D. Your choice is saved in the browser.
+
 ### Food and places around the camp
 
 The map is about twice the size of the camp. Glowing sparkles show places you can search
@@ -75,10 +92,12 @@ Progress (found notes and finished nights) is saved in the browser.
 ```
 index.html            page, screens, script tags
 style.css             styles
-js/core/              helpers, input, sound, save, textures
+js/core/              helpers, input, sound, save, textures, settings (view, graphics)
 js/nights/index.js    list of nights (read this file to add a night)
 js/nights/night1.js   everything for Night 1: map, notes, items, settings, events, hints
 js/world/             world builder, path finder, drawing and light
+js/gl/                the 3D engine (no library): math, shaders, shapes, models,
+                      3D world builder, cameras (the 4 views) and the 3D drawing
 js/entities/          the player and the creature
 js/scenes/            screens, game logic, intro cutscene
 js/main.js            start-up and main loop
